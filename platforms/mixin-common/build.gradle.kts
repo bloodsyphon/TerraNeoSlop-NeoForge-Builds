@@ -7,7 +7,7 @@ loom {
     accessWidenerPath.set(file("src/main/resources/terra.accesswidener"))
 
     mixin {
-        defaultRefmapName.set("terra.common.refmap.json")
+        useLegacyMixinAp.set(false)
     }
 }
 
@@ -15,15 +15,16 @@ dependencies {
     shadedApi(project(":common:implementation:base"))
 
     compileOnly("net.fabricmc:sponge-mixin:${Versions.Mod.mixin}")
-    annotationProcessor("net.fabricmc:sponge-mixin:${Versions.Mod.mixin}")
-    annotationProcessor("dev.architectury:architectury-loom:${Versions.Mod.architecturyLoom}")
 
     minecraft("com.mojang:minecraft:${Versions.Mod.minecraft}")
-    mappings("net.fabricmc:yarn:${Versions.Mod.yarn}:v2")
+    mappings(loom.layered {
+        mappings("net.fabricmc:yarn:${Versions.Mod.yarn}:v2")
+        mappings("dev.architectury:yarn-mappings-patch-neoforge:${Versions.Mod.yarnMappingsPatchNeoForge}")
+    })
 }
 
 architectury {
-    common("fabric")
+    common("fabric", "neoforge")
     minecraft = Versions.Mod.minecraft
 }
 

@@ -28,7 +28,7 @@ import java.util.function.Function;
 
 @Mixin(State.class)
 public interface StateAccessor {
-    @Accessor(value = "PROPERTY_MAP_PRINTER", remap = false)
+    @Accessor("PROPERTY_MAP_PRINTER")
     static Function<Map.Entry<Property<?>, Comparable<?>>, String> getPropertyMapPrinter() {
         throw new UnsupportedOperationException();
     }

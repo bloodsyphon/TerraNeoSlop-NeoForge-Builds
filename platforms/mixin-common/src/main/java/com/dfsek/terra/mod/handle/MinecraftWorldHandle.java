@@ -34,8 +34,6 @@ import net.minecraft.registry.entry.RegistryEntry.Reference;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import org.jetbrains.annotations.NotNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dfsek.terra.api.block.state.BlockState;
 import com.dfsek.terra.api.block.state.BlockStateExtended;
@@ -48,9 +46,8 @@ import static net.minecraft.command.argument.BlockArgumentParser.INVALID_BLOCK_I
 
 public class MinecraftWorldHandle implements WorldHandle {
 
-    private static final BlockState AIR = (BlockState) Blocks.AIR.getDefaultState();
 
-    private static final Logger logger = LoggerFactory.getLogger(MinecraftWorldHandle.class);
+    private static final BlockState AIR = (BlockState) Blocks.AIR.getDefaultState();
 
     @SuppressWarnings("DataFlowIssue")
     @Override
@@ -58,13 +55,8 @@ public class MinecraftWorldHandle implements WorldHandle {
         try {
             if(data.equals("minecraft:grass")) {
                 data = "minecraft:short_grass";
-                logger.warn(
-                    "Translating minecraft:grass to minecraft:short_grass. In 1.20.3 minecraft:grass was renamed to minecraft:short_grass");
-            }
-            if(data.equals("minecraft:chain")) {
+            } else if(data.equals("minecraft:chain")) {
                 data = "minecraft:iron_chain";
-                logger.warn(
-                    "Translating minecraft:chain to minecraft:iron_chain. In 1.21.11 minecraft:chain was renamed to minecraft:iron_chain");
             }
             BlockResult blockResult = BlockArgumentParser.block(Registries.BLOCK, data, true);
             BlockState blockState;
@@ -78,11 +70,7 @@ public class MinecraftWorldHandle implements WorldHandle {
                     nbtCompound.putInt("y", 0);
                     nbtCompound.putInt("z", 0);
 
-                    Identifier blockEntityId = Registries.BLOCK_ENTITY_TYPE.getId(blockEntity.getType());
-                    if(blockEntityId == null) {
-                        throw new IllegalArgumentException("Unable to resolve block entity id for " + blockEntity.getType());
-                    }
-                    nbtCompound.putString("id", blockEntityId.toString());
+                    nbtCompound.put("id", BlockEntity.TYPE_CODEC, blockEntity.getType());
 
                     blockState = (BlockStateExtended) new BlockStateArgument(state, blockResult.properties().keySet(), nbtCompound);
                 } else {
@@ -96,29 +84,13 @@ public class MinecraftWorldHandle implements WorldHandle {
             if(blockState == null) throw new IllegalArgumentException("Invalid data: " + data);
             return blockState;
         } catch(CommandSyntaxException e) {
-            logger.warn("Unknown block state '{}'; falling back to air for 1.21.11 compatibility.", data);
-            return AIR;
-        } catch(IllegalArgumentException e) {
-            if(e.getCause() instanceof CommandSyntaxException) {
-                logger.warn("Unknown block state '{}'; falling back to air for 1.21.11 compatibility.", data);
-                return AIR;
-            }
-            throw e;
-        } catch(RuntimeException e) {
-            if(e.getCause() instanceof CommandSyntaxException) {
-                logger.warn("Unknown block state '{}'; falling back to air for 1.21.11 compatibility.", data);
-                return AIR;
-            }
-            throw e;
-        } catch(Exception e) {
-            logger.warn("Unknown block state '{}'; falling back to air for 1.21.11 compatibility.", data);
-            return AIR;
+            throw new IllegalArgumentException(e);
         }
     }
 
     @Override
     public @NotNull BlockState air() {
-        return (BlockState) Blocks.AIR.getDefaultState();
+        return AIR;
     }
 
     @Override

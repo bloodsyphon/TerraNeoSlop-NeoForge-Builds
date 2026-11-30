@@ -12,7 +12,7 @@ repositories {
     maven("https://maven.solo-studios.ca/snapshots") {
         name = "Solo Studios"
     }
-    maven("https://repo.codemc.org/repository/maven-public") {
+    maven("https://repo.codemc.io/repository/maven-public") {
         name = "CodeMC"
     }
     maven("https://repo.papermc.io/repository/maven-public/") {

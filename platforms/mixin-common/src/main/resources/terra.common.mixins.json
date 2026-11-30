@@ -4,10 +4,14 @@
     "package": "com.dfsek.terra.mod.mixin",
     "compatibilityLevel": "JAVA_21",
     "mixins": [
+        "access.BiomeAccessor",
+        "access.MobSpawnerLogicAccessor",
+        "access.StateAccessor",
         "access.StructureAccessorAccessor",
+        "access.VillagerTypeAccessor",
         "access.WorldChunkAccessor",
-        "__DISABLED__generalize.ServerWorldMixin",
-        "__DISABLED__implementations.compat.GenerationSettingsFloraFeaturesMixin",
+        "generalize.ServerWorldMixin",
+        "implementations.compat.GenerationSettingsFloraFeaturesMixin",
         "implementations.terra.BiomeMixin",
         "implementations.terra.HandleImplementationMixin",
         "implementations.terra.block.BlockMixin",
@@ -36,7 +40,7 @@
         "implementations.terra.world.ServerWorldMixin",
         "invoke.BiomeInvoker",
         "invoke.FluidBlockInvoker",
-        "__DISABLED__lifecycle.DataPackContentsMixin"
+        "lifecycle.DataPackContentsMixin"
     ],
     "client": [
     ],

@@ -1,5 +1,8 @@
+evaluationDependsOn(":platforms:neoforge")
+
 val platformOverrides = mapOf(
-    "fabric" to "remapJar"
+    "fabric" to "remapJar",
+    "neoforge" to "remapJar"
 )
 
 dependencies {

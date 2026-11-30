@@ -9,8 +9,8 @@
         "RegistryMixin",
         "SimpleRegistryMixin",
         "lifecycle.MinecraftServerMixin",
-        "__DISABLED__lifecycle.RegistryLoaderMixin",
-        "__DISABLED__lifecycle.SaveLoadingMixin"
+        "lifecycle.RegistryLoaderMixin",
+        "lifecycle.SaveLoadingMixin"
     ],
     "server": [
     ],

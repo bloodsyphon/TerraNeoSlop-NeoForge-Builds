@@ -42,7 +42,8 @@ public class TerraBiomeSource extends BiomeSource {
 
     public TerraBiomeSource(ConfigPack pack) {
         this.pack = pack;
-        LOGGER.debug("Initialized Terra biome source for pack {}", pack.getRegistryKey());
+
+        LOGGER.debug("Biomes: " + getBiomes());
     }
 
     @Override

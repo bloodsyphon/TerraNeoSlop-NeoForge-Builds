@@ -114,19 +114,11 @@ public class PresetUtil {
 
         DimensionType dimensionType;
         if(!packInMetapack) {
-            DimensionType existing = dimensionTypeRegistry.get(dimensionTypeID);
-            if(existing != null) {
-                dimensionType = existing;
-            } else {
-                DimensionType generated = DimensionUtil.createDimension(vanillaWorldProperties, defaultDimension, platform);
-                if(generated.equals(defaultDimension)) {
-                    dimensionType = defaultDimension;
-                } else {
-                    RegistryKey<DimensionType> dimensionTypeRegistryKey = MinecraftUtil.registerDimensionTypeKey(
-                        dimensionTypeID);
-                    Registry.registerReference(dimensionTypeRegistry, dimensionTypeRegistryKey, generated);
-                    dimensionType = generated;
-                }
+            dimensionType = DimensionUtil.createDimension(vanillaWorldProperties, defaultDimension, platform);
+            if(dimensionType != defaultDimension && !dimensionTypeRegistry.containsId(dimensionTypeID)) {
+                RegistryKey<DimensionType> dimensionTypeRegistryKey = MinecraftUtil.registerDimensionTypeKey(
+                    dimensionTypeID);
+                Registry.registerReference(dimensionTypeRegistry, dimensionTypeRegistryKey, dimensionType);
             }
         } else {
             dimensionType = dimensionTypeRegistry.get(dimensionTypeID);
