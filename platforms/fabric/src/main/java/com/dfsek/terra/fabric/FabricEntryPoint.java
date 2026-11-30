@@ -18,7 +18,12 @@
 package com.dfsek.terra.fabric;
 
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.server.command.ServerCommandSource;
+import org.incendo.cloud.SenderMapper;
+import org.incendo.cloud.execution.ExecutionCoordinator;
+import org.incendo.cloud.fabric.FabricServerCommandManager;
 
+import com.dfsek.terra.api.command.CommandSender;
 import com.dfsek.terra.lifecycle.LifecycleEntryPoint;
 
 
@@ -27,6 +32,13 @@ public class FabricEntryPoint implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LifecycleEntryPoint.initialize("Fabric", TERRA_PLUGIN);
+        FabricServerCommandManager<CommandSender> manager = new FabricServerCommandManager<>(
+            ExecutionCoordinator.simpleCoordinator(),
+            SenderMapper.create(
+                serverCommandSource -> (CommandSender) serverCommandSource,
+                commandSender -> (ServerCommandSource) commandSender
+            )
+        );
+        LifecycleEntryPoint.initialize("Fabric", TERRA_PLUGIN, manager);
     }
 }

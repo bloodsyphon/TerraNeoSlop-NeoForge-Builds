@@ -1,27 +1,43 @@
 modLoader = "javafml"
-loaderVersion = "[2,)"
-license = "GNU General Public License, v3.0"
-issueTrackerURL = "https://github.com/PolyhedralDev/Terra/issues"
+loaderVersion = "[4,)"
+license = "@LICENSE@"
+issueTrackerURL = "@ISSUES@"
 
 [[mods]]
 modId = "terra"
 version = "@VERSION@"
 displayName = "Terra"
+displayURL = "@WIKI@"
+authors = "dfsek"
+credits = "Includes Origen pack (https://github.com/Rearth/Origen), licensed under CC-BY-4.0."
 description = "@DESCRIPTION@"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[mixins]]
+config = "terra.lifecycle.mixins.json"
+
+[[mixins]]
+config = "terra.common.mixins.json"
 
 [[dependencies.terra]]
 modId = "neoforge"
-mandatory = true
+type = "required"
 versionRange = "[21.1,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.terra]]
 modId = "minecraft"
-mandatory = true
-versionRange = "[1.21.1,)"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
 ordering = "NONE"
 side = "BOTH"
 
-[[mixins]]
-config = "terra.neoforge.mixins.json"
+[[dependencies.terra]]
+modId = "cloud"
+type = "required"
+versionRange = "[2.0.0-beta.9,)"
+ordering = "NONE"
+side = "BOTH"

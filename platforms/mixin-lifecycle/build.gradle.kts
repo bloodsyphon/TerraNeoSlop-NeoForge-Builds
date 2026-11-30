@@ -7,8 +7,6 @@ dependencies {
     shadedApi(project(":common:implementation:base"))
 
     compileOnly("net.fabricmc:sponge-mixin:${Versions.Mod.mixin}")
-    annotationProcessor("net.fabricmc:sponge-mixin:${Versions.Mod.mixin}")
-    annotationProcessor("dev.architectury:architectury-loom:${Versions.Mod.architecuryLoom}")
 
     implementation(project(path = ":platforms:mixin-common", configuration = "namedElements")) { isTransitive = false }
 
@@ -18,18 +16,15 @@ dependencies {
         mappings("dev.architectury:yarn-mappings-patch-neoforge:${Versions.Mod.yarnMappingsPatchNeoForge}")
     })
 
-    modImplementation("org.incendo", "cloud-fabric", Versions.Libraries.cloudFabric) {
-        exclude("net.fabricmc")
-        exclude("net.fabricmc.fabric-api")
-    }
+    compileOnly("org.incendo", "cloud-core", Versions.Libraries.cloud)
+    compileOnly("org.incendo", "cloud-brigadier", Versions.Libraries.cloudFabric)
 }
 
 loom {
     accessWidenerPath.set(project(":platforms:mixin-common").file("src/main/resources/terra.accesswidener"))
 
     mixin {
-        useLegacyMixinAp.set(true)
-        defaultRefmapName.set("terra.lifecycle.refmap.json")
+        useLegacyMixinAp.set(false)
     }
 }
 

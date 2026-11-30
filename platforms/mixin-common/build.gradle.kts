@@ -7,8 +7,7 @@ loom {
     accessWidenerPath.set(file("src/main/resources/terra.accesswidener"))
 
     mixin {
-        useLegacyMixinAp.set(true)
-        defaultRefmapName.set("terra.common.refmap.json")
+        useLegacyMixinAp.set(false)
     }
 }
 
@@ -16,8 +15,6 @@ dependencies {
     shadedApi(project(":common:implementation:base"))
 
     compileOnly("net.fabricmc:sponge-mixin:${Versions.Mod.mixin}")
-    annotationProcessor("net.fabricmc:sponge-mixin:${Versions.Mod.mixin}")
-    annotationProcessor("dev.architectury:architectury-loom:${Versions.Mod.architecuryLoom}")
 
     minecraft("com.mojang:minecraft:${Versions.Mod.minecraft}")
     mappings(loom.layered {

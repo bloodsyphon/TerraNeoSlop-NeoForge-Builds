@@ -38,21 +38,24 @@ public class ZIPLoader extends LoaderImpl {
 
     @Override
     public InputStream get(String singleFile) throws IOException {
+        String normalizedTarget = singleFile.replace('\\', '/');
         Enumeration<? extends ZipEntry> entries = file.entries();
         while(entries.hasMoreElements()) {
             ZipEntry entry = entries.nextElement();
-            if(!entry.isDirectory() && entry.getName().equals(singleFile)) return file.getInputStream(entry);
+            if(!entry.isDirectory() && entry.getName().replace('\\', '/').equals(normalizedTarget)) return file.getInputStream(entry);
         }
         throw new IllegalArgumentException("No such file: " + singleFile);
     }
 
     protected void load(String directory, String extension) {
+        String normalizedDir = directory.replace('\\', '/');
         Enumeration<? extends ZipEntry> entries = file.entries();
         while(entries.hasMoreElements()) {
             ZipEntry entry = entries.nextElement();
-            if(!entry.isDirectory() && entry.getName().startsWith(directory) && entry.getName().endsWith(extension)) {
+            String entryName = entry.getName().replace('\\', '/');
+            if(!entry.isDirectory() && entryName.startsWith(normalizedDir) && entryName.endsWith(extension)) {
                 try {
-                    String rel = entry.getName().substring(directory.length());
+                    String rel = entryName.substring(normalizedDir.length());
                     streams.put(rel, file.getInputStream(entry));
                 } catch(IOException e) {
                     logger.error("Error while loading file from zip", e);

@@ -1,6 +1,8 @@
 object Versions {
     object Terra {
         const val overworldConfig = "v1.3.4"
+        const val origenTag = "v2.2.1"
+        const val origenPackVersion = "2.2.1"
     }
     
     object Libraries {
@@ -11,6 +13,7 @@ object Versions {
         const val cloud = "2.0.0"
         const val cloudPaper = "2.0.0-beta.10"
         const val cloudFabric = "2.0.0-beta.9"
+        const val cloudNeoForge = "2.0.0-beta.9"
         
         const val caffeine = "3.1.8"
         
@@ -44,23 +47,23 @@ object Versions {
         const val yarn = "$minecraft+build.3"
         const val fabricLoader = "0.16.5"
         
-        const val architecuryLoom = "1.11-SNAPSHOT"
+        const val architecuryLoom = "1.11.451"
         const val architecturyPlugin = "3.4.162"
         const val yarnMappingsPatchNeoForge = "1.21+build.6"
+    }
+
+    object NeoForge {
+        const val neoforge = "21.1.219"
     }
 //
 //    object Forge {
 //        const val forge = "${Mod.minecraft}-48.0.13"
 //        const val burningwave = "12.63.0"
 //    }
-
-    object NeoForge {
-        const val neoforge = "21.1.219"  // NeoForge for Minecraft 1.21.1
-    }
     
     object Bukkit {
         const val minecraft = "1.21.1"
-        const val paperBuild = "$minecraft-R0.1-20240917.151311-80"
+        const val paperBuild = "$minecraft-R0.1-SNAPSHOT"
         const val paper = paperBuild
         const val paperLib = "1.0.8"
         const val reflectionRemapper = "0.1.1"

@@ -28,7 +28,9 @@ fun Project.configureDistribution() {
         doFirst {
             file("${buildDir}/resources/main/packs/").deleteRecursively()
             val defaultPackUrl = URL("https://github.com/PolyhedralDev/TerraOverworldConfig/releases/download/" + Versions.Terra.overworldConfig + "/default.zip")
+            val origenPackUrl = URL("https://github.com/bloodsyphon/Origen/releases/download/" + Versions.Terra.origenTag + "/origen-v" + Versions.Terra.origenPackVersion + ".zip")
             downloadPack(defaultPackUrl, project)
+            downloadPack(origenPackUrl, project)
         }
     }
     
@@ -130,9 +132,7 @@ fun Project.configureDistribution() {
         configurations = listOf(project.configurations["shaded"])
         archiveClassifier.set("shaded")
         version = project.version
-        // Avoid JPMS module conflicts (e.g., com.google.errorprone.annotations)
         exclude("com/google/errorprone/**")
-        // Avoid JPMS module conflicts with Checker Framework annotations
         exclude("org/checkerframework/**")
         relocate("org.apache.commons", "com.dfsek.terra.lib.commons")
         relocate("org.objectweb.asm", "com.dfsek.terra.lib.asm")
