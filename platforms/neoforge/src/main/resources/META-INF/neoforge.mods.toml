@@ -24,20 +24,20 @@ config = "terra.common.mixins.json"
 [[dependencies.terra]]
 modId = "neoforge"
 type = "required"
-versionRange = "[26.2,)"
+versionRange = "[26.3,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.terra]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.2,26.3)"
+versionRange = "[26.3,26.4)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.terra]]
 modId = "cloud"
 type = "required"
-versionRange = "[2.0.0,)"
+versionRange = "[2.1.0,)"
 ordering = "NONE"
 side = "BOTH"

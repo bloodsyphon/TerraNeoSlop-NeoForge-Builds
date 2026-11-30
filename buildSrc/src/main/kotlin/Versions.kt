@@ -14,7 +14,7 @@ object Versions {
         const val strata = "1.3.2"
         const val seismic = "2.5.7"
         
-        const val cloud = "2.0.0"
+        const val cloud = "2.1.0"
         
         const val caffeine = "3.3.1"
         
@@ -34,8 +34,8 @@ object Versions {
     }
     
     object Fabric {
-        const val fabricAPI = "0.161.0+${Mod.minecraft}"
-        const val cloud = "2.0.0"
+        const val fabricAPI = "0.166.0+${Mod.minecraft}"
+        const val cloud = "2.1.0"
     }
 //
 //    object Quilt {
@@ -47,7 +47,7 @@ object Versions {
         const val mixin = "0.17.5+mixin.0.8.7"
         const val mixinExtras = "0.5.5"
         
-        const val minecraft = "26.2"
+        const val minecraft = "26.3"
         const val fabricLoader = "0.20.1"
         
         const val architecturyLoom = "1.17.493"
@@ -56,8 +56,8 @@ object Versions {
     }
 
     object NeoForge {
-        const val neoforge = "26.2.0.95"
-        const val cloud = "2.0.0"
+        const val neoforge = "26.3.0.118"
+        const val cloud = "2.1.0"
     }
     
     object Bukkit {

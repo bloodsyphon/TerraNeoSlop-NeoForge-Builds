@@ -38,6 +38,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,7 +59,6 @@ import com.dfsek.terra.mod.config.PreLoadCompatibilityOptions;
 import com.dfsek.terra.mod.data.Codecs;
 import com.dfsek.terra.mod.mixin.access.StructureManagerAccessor;
 import com.dfsek.terra.mod.util.MinecraftAdapter;
-import com.dfsek.terra.mod.util.SeedHack;
 
 
 public class MinecraftChunkGeneratorWrapper extends net.minecraft.world.level.chunk.ChunkGenerator implements GeneratorWrapper {
@@ -87,30 +87,20 @@ public class MinecraftChunkGeneratorWrapper extends net.minecraft.world.level.ch
     }
 
     @Override
-    public void applyCarvers(WorldGenRegion region, long seed, RandomState noiseConfig, BiomeManager biomeAccess,
-                             StructureManager structureAccessor, ChunkAccess chunk) {
-        // no op
-    }
-
-    @Override
-    public void buildSurface(WorldGenRegion region, StructureManager structureAccessor, RandomState noiseConfig, ChunkAccess chunk) {
-        // no op
-    }
-
-    @Override
     public void spawnOriginalMobs(WorldGenRegion region) {
         if(this.settings.mobGeneration()) {
             ChunkPos chunkPos = region.getCenter();
             BlockPos sourcePos = chunkPos.getWorldPosition().atY(region.getMaxY() - 1);
             WorldgenRandom chunkRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
             chunkRandom.setDecorationSeed(region.getSeed(), chunkPos.getMinBlockX(), chunkPos.getMinBlockZ());
-            NaturalSpawner.spawnMobsForChunkGeneration(region, region.getBiome(sourcePos), chunkPos, chunkRandom);
+            NaturalSpawner.spawnMobsForChunkGeneration(region, sourcePos, chunkPos, chunkRandom);
         }
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState noiseConfig, StructureManager structureAccessor,
-                                                        ChunkAccess chunk) {
+    public CompletableFuture<ChunkAccess> buildTerrain(ChunkAccess chunk, Blender blender, RandomState noiseConfig,
+                                                       StructureManager structureAccessor, BiomeManager biomeAccess,
+                                                       WorldGenRegion carverBiomeRegion, Set<Holder<Biome>> possibleBiomes) {
         return CompletableFuture.supplyAsync(() -> {
             ProtoWorld world = (ProtoWorld) ((StructureManagerAccessor) structureAccessor).getLevel();
             BiomeProvider biomeProvider = pack.getBiomeProvider();
@@ -154,13 +144,13 @@ public class MinecraftChunkGeneratorWrapper extends net.minecraft.world.level.ch
 
     @Override
     public int getBaseHeight(int x, int z, Types heightmap, LevelHeightAccessor height, RandomState noiseConfig) {
-        return TerraTerrain.baseHeight(delegate, pack.getBiomeProvider(), MinecraftAdapter.adapt(height, SeedHack.getSeed(noiseConfig.sampler())), height, x, z,
+        return TerraTerrain.baseHeight(delegate, pack.getBiomeProvider(), MinecraftAdapter.adapt(height, noiseConfig.seed()), height, x, z,
             heightmap.isOpaque(), MinecraftChunkGeneratorWrapper::vanilla);
     }
 
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor height, RandomState noiseConfig) {
-        return TerraTerrain.baseColumn(delegate, pack.getBiomeProvider(), MinecraftAdapter.adapt(height, SeedHack.getSeed(noiseConfig.sampler())), height, x, z,
+        return TerraTerrain.baseColumn(delegate, pack.getBiomeProvider(), MinecraftAdapter.adapt(height, noiseConfig.seed()), height, x, z,
             MinecraftChunkGeneratorWrapper::vanilla);
     }
 
@@ -169,7 +159,7 @@ public class MinecraftChunkGeneratorWrapper extends net.minecraft.world.level.ch
     }
 
     @Override
-    public void addDebugScreenInfo(List<String> text, RandomState noiseConfig, BlockPos pos) {
+    public void addDebugScreenInfo(List<String> text, RandomState noiseConfig, BlockPos pos, SamplerContext samplerContext) {
         // no op
     }
 

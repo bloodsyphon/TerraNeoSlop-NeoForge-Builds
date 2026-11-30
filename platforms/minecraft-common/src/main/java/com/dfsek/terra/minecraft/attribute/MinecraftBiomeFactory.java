@@ -79,7 +79,6 @@ public final class MinecraftBiomeFactory {
             .downfall(climate.downfall())
             .specialEffects(effects)
             .putAttributes(environment)
-            .mobSpawnSettings(parent.getMobSettings())
             .generationSettings(generation)
             .build();
         return new Built(biome, villagerType);

@@ -8,7 +8,6 @@ import net.minecraft.core.HolderOwner;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
@@ -58,15 +57,15 @@ public record VanillaContext(RegistryOps<Object> ops, HolderGetter<DimensionType
     public static VanillaContext ofLoad(List<? extends WritableRegistry<?>> loaded, List<? extends HolderLookup.RegistryLookup<?>> context,
                                         Function<ResourceKey<Biome>, @Nullable ResourceKey<VillagerType>> villagerTypes,
                                         Function<Biome, Biome.ClimateSettings> climateSettings) {
-        Map<ResourceKey<?>, RegistryOps.RegistryInfo<?>> infos = new HashMap<>();
+        Map<ResourceKey<?>, HolderGetter<?>> getters = new HashMap<>();
         // Vanilla's order: the context first, then the registries being loaded over it.
-        for(HolderLookup.RegistryLookup<?> lookup : context) infos.put(lookup.key(), contextInfo(lookup));
-        for(WritableRegistry<?> registry : loaded) infos.put(registry.key(), loadInfo(registry));
+        for(HolderLookup.RegistryLookup<?> lookup : context) getters.put(lookup.key(), lookup);
+        for(WritableRegistry<?> registry : loaded) getters.put(registry.key(), loadGetter(registry));
         RegistryOps.RegistryInfoLookup lookup = new RegistryOps.RegistryInfoLookup() {
             @Override
             @SuppressWarnings("unchecked")
-            public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
-                return Optional.ofNullable((RegistryOps.RegistryInfo<T>) infos.get(key));
+            public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> key) {
+                return Optional.ofNullable((HolderGetter<T>) getters.get(key));
             }
         };
         return new VanillaContext(RegistryOps.create(JavaOps.INSTANCE, lookup),
@@ -77,17 +76,10 @@ public record VanillaContext(RegistryOps<Object> ops, HolderGetter<DimensionType
                                   climateSettings);
     }
 
-    @SuppressWarnings("unchecked")
-    private static <T> RegistryOps.RegistryInfo<T> contextInfo(HolderLookup.RegistryLookup<T> lookup) {
-        Registry<?> builtIn = BuiltInRegistries.REGISTRY.getValue(lookup.key().identifier());
-        HolderOwner<T> owner = builtIn != null ? (HolderOwner<T>) builtIn : lookup;
-        return new RegistryOps.RegistryInfo<>(owner, lookup, lookup.registryLifecycle());
-    }
-
     // The registration lookup makes a holder for any key, and an unbound one fails Registry.freeze() for the whole load.
-    private static <T> RegistryOps.RegistryInfo<T> loadInfo(WritableRegistry<T> registry) {
+    private static <T> HolderGetter<T> loadGetter(WritableRegistry<T> registry) {
         HolderGetter<T> registration = registry.createRegistrationLookup();
-        HolderGetter<T> getter = new HolderGetter<>() {
+        return new HolderGetter<>() {
             @Override
             public Optional<Holder.Reference<T>> get(ResourceKey<T> key) {
                 return registry.get(key.identifier());
@@ -97,13 +89,15 @@ public record VanillaContext(RegistryOps<Object> ops, HolderGetter<DimensionType
             public Optional<HolderSet.Named<T>> get(TagKey<T> key) {
                 return registration.get(key);
             }
+
+            @Override
+            public boolean canSerialize(HolderOwner<T> owner) {
+                return registration.canSerialize(owner);
+            }
         };
-        return new RegistryOps.RegistryInfo<>(registry, getter, registry.registryLifecycle());
     }
 
     private static <T> HolderGetter<T> loadedGetter(RegistryOps.RegistryInfoLookup lookup, ResourceKey<? extends Registry<T>> key) {
-        return lookup.<T>lookup(key)
-            .orElseThrow(() -> new IllegalArgumentException("registry " + key.identifier() + " is not loaded"))
-            .getter();
+        return lookup.<T>lookup(key).orElseThrow(() -> new IllegalArgumentException("registry " + key.identifier() + " is not loaded"));
     }
 }

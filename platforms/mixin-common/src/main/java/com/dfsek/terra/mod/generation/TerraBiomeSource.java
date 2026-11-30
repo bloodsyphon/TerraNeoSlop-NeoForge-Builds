@@ -62,8 +62,9 @@ public class TerraBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int biomeX, int biomeY, int biomeZ, Sampler sampler) {
-        return getNoiseBiome(biomeX, biomeY, biomeZ, SeedHack.getSeed(sampler));
+    public BiomeResolver createResolver(Sampler sampler) {
+        long seed = SeedHack.getSeed(sampler);
+        return (biomeX, biomeY, biomeZ) -> getNoiseBiome(biomeX, biomeY, biomeZ, seed);
     }
 
     public Holder<Biome> getNoiseBiome(int biomeX, int biomeY, int biomeZ, long seed) {

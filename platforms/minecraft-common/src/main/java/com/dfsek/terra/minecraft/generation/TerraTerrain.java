@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Beardifier;
-import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 
@@ -36,7 +36,7 @@ public final class TerraTerrain {
         Beardifier beardifier = Beardifier.forStructuresInChunk(structures, chunk.getPos());
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         beard(chunk.getPos().getMinBlockX(), chunk.getPos().getMinBlockZ(), chunk.getMinY(), chunk.getMaxY(),
-            (x, y, z) -> beardifier.compute(new DensityFunction.SinglePointContext(x, y, z)), terra, biomes, world, options.getBeardThreshold(),
+            (x, y, z) -> beardifier.sampleValue(SamplerContext.EMPTY_UNCACHED, x, y, z), terra, biomes, world, options.getBeardThreshold(),
             options.getAirThreshold(), vanilla, (x, y, z, state) -> chunk.setBlockState(pos.set(x, y, z), state, 0));
     }
 

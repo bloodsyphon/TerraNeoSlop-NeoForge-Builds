@@ -137,7 +137,7 @@ public final class MinecraftUtil {
                     Identifier terraBiomeIdentifier = MinecraftBiomeFactory.terraId(pack, id);
                     biomeRegistry.getOptional(terraBiomeIdentifier).ifPresentOrElse(
                         terraBiome -> {
-                            List<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> flowerFeatures = List.copyOf(
+                            List<Feature> flowerFeatures = List.copyOf(
                                 vanillaBiome.getGenerationSettings()
                                     .getBoneMealFeatures());
                             logger.debug("Injecting flora into biome" +

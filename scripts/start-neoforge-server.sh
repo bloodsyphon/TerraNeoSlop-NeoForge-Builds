@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 SERVER_DIR="${SERVER_DIR:-./neoforge-server}"
-NEOFORGE_VERSION="${NEOFORGE_VERSION:-26.2.0.95}"
+NEOFORGE_VERSION="${NEOFORGE_VERSION:-26.3.0.118}"
 TERRA_PRESET="${TERRA_PRESET:-terra:origen/origen}"
 MEMORY="${MEMORY:-4G}"
 TERRA_JAR="${TERRA_JAR:-}"

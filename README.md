@@ -12,7 +12,7 @@ All builds bundle the **Origen** (`v2.2.1`) world generation config pack out of 
 | `Terra-7.0.0-NeoForge-1.21.1` | 7.0.0 | 1.21.1 | `21.1.219` | JDK 21 | Supported |
 | `Terra-7.0.0-NeoForge-1.21.11` | 7.0.0 | 1.21.11 | `21.11.38-beta` | JDK 21 | Supported |
 | `Terra-7.0.0-NeoForge-26.2` | 7.0.0 | 26.2 | `26.2.0.95` | JDK 25 | Supported |
-| `26.3` | 7.0.0 | 26.3 | — | JDK 25 | **Coming soon** |
+| `Terra-7.0.0-NeoForge-26.3` | 7.0.0 | 26.3 | `26.3.0.118` | JDK 25 | Supported |
 
 > **Single-player / CurseForge note (1.21.11):** CurseForge's bundled `java-runtime-delta` omits the `jdk.random` module required by Terra's math library (`Seismic`). Point your 1.21.11 profile to a full OpenJDK / Temurin 21 installation instead.
 

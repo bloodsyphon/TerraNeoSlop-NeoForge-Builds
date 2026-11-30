@@ -15,7 +15,7 @@ dependencies {
     minecraft("com.mojang:minecraft:${Versions.Mod.minecraft}")
 
     compileOnly("org.incendo:cloud-core:${Versions.Libraries.cloud}")
-    compileOnly("org.incendo:cloud-brigadier:${Versions.Fabric.cloud}")
+    compileOnly("org.incendo:cloud-brigadier:2.0.0")
 }
 
 loom {
