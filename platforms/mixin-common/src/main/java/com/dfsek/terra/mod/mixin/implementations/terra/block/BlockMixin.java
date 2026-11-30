@@ -17,13 +17,13 @@
 
 package com.dfsek.terra.mod.mixin.implementations.terra.block;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import org.spongepowered.asm.mixin.Implements;
 import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Mixin;
 
 import com.dfsek.terra.api.block.BlockType;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 
 
 @Mixin(Block.class)

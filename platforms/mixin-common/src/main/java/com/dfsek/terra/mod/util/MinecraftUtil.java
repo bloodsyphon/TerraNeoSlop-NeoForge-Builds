@@ -1,10 +1,6 @@
 package com.dfsek.terra.mod.util;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.util.List;
-import java.util.Optional;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -25,21 +21,30 @@ import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickAccess;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.List;
+import java.util.Optional;
+
 import com.dfsek.terra.api.block.entity.BlockEntity;
 import com.dfsek.terra.api.block.entity.Container;
 import com.dfsek.terra.api.block.entity.MobSpawner;
 import com.dfsek.terra.api.block.entity.Sign;
 import com.dfsek.terra.api.config.ConfigPack;
 import com.dfsek.terra.api.entity.EntityType;
+import com.dfsek.terra.api.util.range.ConstantRange;
+import com.dfsek.terra.minecraft.attribute.MinecraftBiomeFactory;
 import com.dfsek.terra.mod.CommonPlatform;
 import com.dfsek.terra.mod.config.PreLoadCompatibilityOptions;
 import com.dfsek.terra.mod.config.ProtoPlatformBiome;
 import com.dfsek.terra.mod.data.Codecs;
 import com.dfsek.terra.mod.implmentation.MinecraftEntityTypeExtended;
+import com.dfsek.terra.mod.implmentation.TerraIntProvider;
 import com.dfsek.terra.mod.mixin_ifaces.FloraFeatureHolder;
 
 
@@ -104,7 +109,10 @@ public final class MinecraftUtil {
     }
 
     public static void registerIntProviderTypes() {
-        Registry.register(BuiltInRegistries.INT_PROVIDER_TYPE, "terra:constant_range", Codecs.TERRA_CONSTANT_RANGE_INT_PROVIDER_TYPE);
+        MapCodec<TerraIntProvider> CONSTANT = Registry.register(BuiltInRegistries.INT_PROVIDER_TYPE, "terra:constant_range",
+            Codecs.TERRA_CONSTANT_RANGE_INT_PROVIDER_TYPE);
+
+        TerraIntProvider.TERRA_RANGE_TYPE_TO_INT_PROVIDER_TYPE.put(ConstantRange.class, CONSTANT);
     }
 
     public static void registerFlora(Registry<net.minecraft.world.level.biome.Biome> biomeRegistry) {
@@ -126,10 +134,10 @@ public final class MinecraftUtil {
         ResourceKey<net.minecraft.world.level.biome.Biome> vanillaKey = ((ProtoPlatformBiome) biome.getPlatformBiome()).get(biomeRegistry);
         biomeRegistry.getOptional(vanillaKey)
             .ifPresentOrElse(vanillaBiome -> {
-                    Identifier terraBiomeIdentifier = Identifier.fromNamespaceAndPath("terra", BiomeUtil.createBiomeID(pack, id));
+                    Identifier terraBiomeIdentifier = MinecraftBiomeFactory.terraId(pack, id);
                     biomeRegistry.getOptional(terraBiomeIdentifier).ifPresentOrElse(
                         terraBiome -> {
-                            List<ConfiguredFeature<?, ?>> flowerFeatures = List.copyOf(
+                            List<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> flowerFeatures = List.copyOf(
                                 vanillaBiome.getGenerationSettings()
                                     .getBoneMealFeatures());
                             logger.debug("Injecting flora into biome" +

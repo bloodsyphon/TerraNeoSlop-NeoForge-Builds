@@ -18,10 +18,12 @@
 package com.dfsek.terra.mod.util;
 
 import com.dfsek.seismic.type.vector.Vector3;
-import java.util.random.RandomGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelHeightAccessor;
+
+import java.util.random.RandomGenerator;
+
 import com.dfsek.terra.api.world.info.WorldProperties;
 
 

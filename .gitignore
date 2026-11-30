@@ -47,8 +47,6 @@ gradle-app.setting
 *.nar
 *.ear
 *.zip
-!bundled-packs/
-!bundled-packs/*.zip
 *.tar.gz
 *.rar
 
@@ -253,10 +251,3 @@ platforms/**/run/**
 
 #Vale Config File
 **/.vale.ini
-
-# Local-only files not meant for repository
-/.claude/settings.local.json
-/automation/
-/platforms/neoforge/src/main/java/com/dfsek/terra/neoforge/mixin/lifecycle/DataPackContentsMixin.java.disabled
-/platforms/neoforge/src/main/java/com/dfsek/terra/neoforge/mixin/lifecycle/RegistryLoaderMixin.java.disabled
-/platforms/neoforge/src/main/java/com/dfsek/terra/neoforge/mixin/lifecycle/SaveLoadingMixin.java.disabled

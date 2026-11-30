@@ -18,7 +18,6 @@
 package com.dfsek.terra.mod.generation;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.WorldGenRegion;
@@ -31,11 +30,8 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.Beardifier;
-import net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -46,6 +42,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 import com.dfsek.terra.api.block.state.BlockStateExtended;
@@ -56,11 +53,11 @@ import com.dfsek.terra.api.world.chunk.generation.ProtoChunk;
 import com.dfsek.terra.api.world.chunk.generation.ProtoWorld;
 import com.dfsek.terra.api.world.chunk.generation.stage.Chunkified;
 import com.dfsek.terra.api.world.chunk.generation.util.GeneratorWrapper;
-import com.dfsek.terra.api.world.info.WorldProperties;
+import com.dfsek.terra.minecraft.generation.TerraTerrain;
 import com.dfsek.terra.mod.config.PreLoadCompatibilityOptions;
 import com.dfsek.terra.mod.data.Codecs;
+import com.dfsek.terra.mod.mixin.access.StructureManagerAccessor;
 import com.dfsek.terra.mod.util.MinecraftAdapter;
-import com.dfsek.terra.mod.util.ReflectionAccess;
 import com.dfsek.terra.mod.util.SeedHack;
 
 
@@ -78,9 +75,10 @@ public class MinecraftChunkGeneratorWrapper extends net.minecraft.world.level.ch
         super(biomeSource);
         this.pack = configPack;
         this.settings = settingsSupplier;
-        this.delegate = null;
+
+        this.delegate = pack.getGeneratorProvider().newInstance(pack);
+        logger.info("Loading world with config pack {}", pack.getID());
         this.biomeSource = biomeSource;
-        logger.info("Queued world with config pack {}", pack.getID());
     }
 
     @Override
@@ -89,7 +87,13 @@ public class MinecraftChunkGeneratorWrapper extends net.minecraft.world.level.ch
     }
 
     @Override
-    public void buildSurface(WorldGenRegion region, StructureManager structures, RandomState noiseConfig, ChunkAccess chunk) {
+    public void applyCarvers(WorldGenRegion region, long seed, RandomState noiseConfig, BiomeManager biomeAccess,
+                             StructureManager structureAccessor, ChunkAccess chunk) {
+        // no op
+    }
+
+    @Override
+    public void buildSurface(WorldGenRegion region, StructureManager structureAccessor, RandomState noiseConfig, ChunkAccess chunk) {
         // no op
     }
 
@@ -97,71 +101,30 @@ public class MinecraftChunkGeneratorWrapper extends net.minecraft.world.level.ch
     public void spawnOriginalMobs(WorldGenRegion region) {
         if(this.settings.mobGeneration()) {
             ChunkPos chunkPos = region.getCenter();
-            Holder<Biome> registryEntry = region.getBiome(chunkPos.getWorldPosition().atY(region.getMaxY() - 1));
+            BlockPos sourcePos = chunkPos.getWorldPosition().atY(region.getMaxY() - 1);
             WorldgenRandom chunkRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
             chunkRandom.setDecorationSeed(region.getSeed(), chunkPos.getMinBlockX(), chunkPos.getMinBlockZ());
-            NaturalSpawner.spawnMobsForChunkGeneration(region, registryEntry, chunkPos, chunkRandom);
+            NaturalSpawner.spawnMobsForChunkGeneration(region, region.getBiome(sourcePos), chunkPos, chunkRandom);
         }
     }
 
     @Override
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState noiseConfig, StructureManager structureAccessor,
-                                                  ChunkAccess chunk) {
+                                                        ChunkAccess chunk) {
         return CompletableFuture.supplyAsync(() -> {
-            ChunkGenerator activeDelegate = getOrCreateDelegate();
-            ProtoWorld world = (ProtoWorld) ReflectionAccess.getStructureAccessorWorld(structureAccessor);
+            ProtoWorld world = (ProtoWorld) ((StructureManagerAccessor) structureAccessor).getLevel();
             BiomeProvider biomeProvider = pack.getBiomeProvider();
-            activeDelegate.generateChunkData((ProtoChunk) chunk, world, biomeProvider, chunk.getPos().x(), chunk.getPos().z());
+            delegate.generateChunkData((ProtoChunk) chunk, world, biomeProvider, chunk.getPos().x(), chunk.getPos().z());
 
-            PreLoadCompatibilityOptions compatibilityOptions = pack.getContext().get(PreLoadCompatibilityOptions.class);
-            if(compatibilityOptions.isBeard()) {
-                beard(activeDelegate, structureAccessor, chunk, world, biomeProvider, compatibilityOptions);
-            }
+            TerraTerrain.beard(chunk, structureAccessor, delegate, biomeProvider, world,
+                pack.getContext().get(PreLoadCompatibilityOptions.class), MinecraftChunkGeneratorWrapper::vanilla);
             return chunk;
         }, Util.backgroundExecutor());
-    }
-
-    private void beard(ChunkGenerator delegate, StructureManager structureAccessor, ChunkAccess chunk, WorldProperties world, BiomeProvider biomeProvider,
-                       PreLoadCompatibilityOptions compatibilityOptions) {
-        Beardifier structureWeightSampler = Beardifier.forStructuresInChunk(structureAccessor,
-            chunk.getPos());
-        double threshold = compatibilityOptions.getBeardThreshold();
-        double airThreshold = compatibilityOptions.getAirThreshold();
-        int xi = chunk.getPos().x() << 4;
-        int zi = chunk.getPos().z() << 4;
-        for(int x = 0; x < 16; x++) {
-            for(int z = 0; z < 16; z++) {
-                int depth = 0;
-                for(int y = world.getMaxHeight(); y >= world.getMinHeight(); y--) {
-                    double noise = structureWeightSampler.compute(new SinglePointContext(x + xi, y, z + zi));
-                    if(noise > threshold) {
-                        com.dfsek.terra.api.block.state.BlockState data = delegate.getPalette(x + xi, y, z + zi, world, biomeProvider).get(
-                            depth, x + xi, y, z + zi, world.getSeed());
-                        BlockPos blockPos = new BlockPos(x, y, z);
-                        boolean isExtended = data.isExtended() && data.getClass().equals(BlockInput.class);
-                        if(isExtended) {
-                            BlockStateExtended blockStateExtended = (BlockStateExtended) data;
-
-                            net.minecraft.world.level.block.state.BlockState blockState = (net.minecraft.world.level.block.state.BlockState) blockStateExtended.getState();
-                            chunk.setBlockState(blockPos, blockState, 0);
-                        } else {
-                            chunk.setBlockState(blockPos, (net.minecraft.world.level.block.state.BlockState) data, 0);
-                        }
-                        depth++;
-                    } else if(noise < airThreshold) {
-                        chunk.setBlockState(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 0);
-                    } else {
-                        depth = 0;
-                    }
-                }
-            }
-        }
     }
 
     @Override
     public void applyBiomeDecoration(WorldGenLevel world, ChunkAccess chunk, StructureManager structureAccessor) {
         super.applyBiomeDecoration(world, chunk, structureAccessor);
-        getOrCreateDelegate();
         pack.getStages().forEach(populator -> {
             if(!(populator instanceof Chunkified)) {
                 populator.populate((ProtoWorld) world);
@@ -191,34 +154,18 @@ public class MinecraftChunkGeneratorWrapper extends net.minecraft.world.level.ch
 
     @Override
     public int getBaseHeight(int x, int z, Types heightmap, LevelHeightAccessor height, RandomState noiseConfig) {
-        ChunkGenerator activeDelegate = getOrCreateDelegate();
-        WorldProperties properties = MinecraftAdapter.adapt(height, SeedHack.getSeed(noiseConfig.sampler()));
-        BiomeProvider biomeProvider = pack.getBiomeProvider();
-        int min = height.getMinY();
-        for(int y = height.getMaxY() - 1; y >= min; y--) {
-            com.dfsek.terra.api.block.state.BlockState terraBlockState = activeDelegate.getBlock(properties, x, y, z, biomeProvider);
-            BlockState blockState =
-                (BlockState) (terraBlockState.isExtended() ? ((BlockStateExtended) terraBlockState).getState() : terraBlockState);
-            if(heightmap
-                .isOpaque()
-                .test(blockState)) return y + 1;
-        }
-        return min;
+        return TerraTerrain.baseHeight(delegate, pack.getBiomeProvider(), MinecraftAdapter.adapt(height, SeedHack.getSeed(noiseConfig.sampler())), height, x, z,
+            heightmap.isOpaque(), MinecraftChunkGeneratorWrapper::vanilla);
     }
 
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor height, RandomState noiseConfig) {
-        ChunkGenerator activeDelegate = getOrCreateDelegate();
-        BlockState[] array = new BlockState[height.getHeight()];
-        WorldProperties properties = MinecraftAdapter.adapt(height, SeedHack.getSeed(noiseConfig.sampler()));
-        BiomeProvider biomeProvider = pack.getBiomeProvider();
-        for(int y = height.getMaxY() - 1; y >= height.getMinY(); y--) {
-            com.dfsek.terra.api.block.state.BlockState terraBlockState = activeDelegate.getBlock(properties, x, y, z, biomeProvider);
-            BlockState blockState =
-                (BlockState) (terraBlockState.isExtended() ? ((BlockStateExtended) terraBlockState).getState() : terraBlockState);
-            array[y - height.getMinY()] = blockState;
-        }
-        return new NoiseColumn(height.getMinY(), array);
+        return TerraTerrain.baseColumn(delegate, pack.getBiomeProvider(), MinecraftAdapter.adapt(height, SeedHack.getSeed(noiseConfig.sampler())), height, x, z,
+            MinecraftChunkGeneratorWrapper::vanilla);
+    }
+
+    private static BlockState vanilla(com.dfsek.terra.api.block.state.BlockState state) {
+        return (BlockState) (state.isExtended() ? ((BlockStateExtended) state).getState() : state);
     }
 
     @Override
@@ -238,16 +185,9 @@ public class MinecraftChunkGeneratorWrapper extends net.minecraft.world.level.ch
         logger.debug("Loading world with config pack {}", pack.getID());
     }
 
-
-    @Override
-    public void applyCarvers(WorldGenRegion chunkRegion, long seed, RandomState noiseConfig, BiomeManager biomeAccess,
-                      StructureManager structureAccessor, ChunkAccess chunk) {
-        //no op
-    }
-
     @Override
     public ChunkGenerator getHandle() {
-        return getOrCreateDelegate();
+        return delegate;
     }
 
     public GenerationSettings getSettings() {
@@ -257,18 +197,5 @@ public class MinecraftChunkGeneratorWrapper extends net.minecraft.world.level.ch
     @Override
     public TerraBiomeSource getBiomeSource() {
         return biomeSource;
-    }
-
-    private ChunkGenerator getOrCreateDelegate() {
-        if(delegate == null) {
-            synchronized(this) {
-                if(delegate == null) {
-                    delegate = pack.getGeneratorProvider().newInstance(pack);
-                    biomeSource.setPack(pack);
-                    logger.info("Loading world with config pack {}", pack.getID());
-                }
-            }
-        }
-        return delegate;
     }
 }

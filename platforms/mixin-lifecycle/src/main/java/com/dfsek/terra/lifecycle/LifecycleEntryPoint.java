@@ -1,32 +1,27 @@
 package com.dfsek.terra.lifecycle;
 
-import org.incendo.cloud.SenderMapper;
-import org.incendo.cloud.execution.ExecutionCoordinator;
-import org.incendo.cloud.neoforge.NeoForgeServerCommandManager;
+import net.minecraft.commands.CommandSourceStack;
+import org.incendo.cloud.CommandManager;
+import org.incendo.cloud.brigadier.BrigadierManagerHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.dfsek.terra.api.command.CommandSender;
 import com.dfsek.terra.api.event.events.platform.CommandRegistrationEvent;
-import net.minecraft.commands.CommandSourceStack;
 
 
 public final class LifecycleEntryPoint {
     private static final Logger logger = LoggerFactory.getLogger(LifecycleEntryPoint.class);
 
-    public static void initialize(String modName, LifecyclePlatform platform) {
+    public static <M extends CommandManager<CommandSender> & BrigadierManagerHolder<CommandSender, CommandSourceStack>> void initialize(
+        String modName,
+        LifecyclePlatform platform,
+        M commandManager
+    ) {
         logger.info("Initializing Terra {} mod...", modName);
 
-        NeoForgeServerCommandManager<CommandSender> manager = new NeoForgeServerCommandManager<>(
-            ExecutionCoordinator.asyncCoordinator(),
-            SenderMapper.create(
-                serverCommandSource -> (CommandSender) serverCommandSource,
-                commandSender -> (CommandSourceStack) commandSender)
-        );
+        commandManager.brigadierManager().setNativeNumberSuggestions(false);
 
-
-        manager.brigadierManager().setNativeNumberSuggestions(false);
-
-        platform.getEventManager().callEvent(new CommandRegistrationEvent(manager));
+        platform.getEventManager().callEvent(new CommandRegistrationEvent(commandManager));
     }
 }

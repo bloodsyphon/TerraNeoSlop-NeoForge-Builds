@@ -3,12 +3,17 @@ package com.dfsek.terra.mod.implmentation;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
+
+import java.util.HashMap;
+import java.util.Map;
+
 import com.dfsek.terra.api.util.range.Range;
-import com.dfsek.terra.mod.data.Codecs;
 import com.dfsek.terra.mod.util.MinecraftAdapter;
 
 
 public class TerraIntProvider implements IntProvider {
+    public static final Map<Class, MapCodec<? extends IntProvider>> TERRA_RANGE_TYPE_TO_INT_PROVIDER_TYPE = new HashMap<>();
+
     public Range delegate;
 
     public TerraIntProvider(Range delegate) {
@@ -32,6 +37,6 @@ public class TerraIntProvider implements IntProvider {
 
     @Override
     public MapCodec<? extends IntProvider> codec() {
-        return Codecs.TERRA_CONSTANT_RANGE_INT_PROVIDER_TYPE;
+        return TERRA_RANGE_TYPE_TO_INT_PROVIDER_TYPE.get(delegate.getClass());
     }
 }

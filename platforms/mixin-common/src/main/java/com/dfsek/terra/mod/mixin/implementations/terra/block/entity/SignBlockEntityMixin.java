@@ -17,6 +17,9 @@
 
 package com.dfsek.terra.mod.mixin.implementations.terra.block.entity;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Implements;
 import org.spongepowered.asm.mixin.Interface;
@@ -25,9 +28,6 @@ import org.spongepowered.asm.mixin.Shadow;
 
 import com.dfsek.terra.api.block.entity.SerialState;
 import com.dfsek.terra.api.block.entity.Sign;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
 
 
 @Mixin(SignBlockEntity.class)
@@ -37,7 +37,7 @@ public abstract class SignBlockEntityMixin {
     private SignText frontText;
 
     @Shadow
-    public abstract boolean setText(SignText text, boolean front);
+    public abstract boolean setText(SignText text, boolean isFrontText);
 
     public void terra$setLine(int index, @NotNull String line) throws IndexOutOfBoundsException {
         setText(frontText.setMessage(index, Component.literal(line)), true);
@@ -53,7 +53,7 @@ public abstract class SignBlockEntityMixin {
     }
 
     public @NotNull String terra$getLine(int index) throws IndexOutOfBoundsException {
-        return frontText.getMessage(index, false).getString();
+        return frontText.getMessages(false)[index].getString();
     }
 
     public void terra$applyState(String state) {

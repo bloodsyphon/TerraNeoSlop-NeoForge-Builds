@@ -1,14 +1,27 @@
 plugins {
-    id("net.neoforged.moddev") version Versions.NeoForge.modDevGradle
+    id("dev.architectury.loom-no-remap") version Versions.Mod.architecturyLoom
+    id("architectury-plugin") version Versions.Mod.architecturyPlugin
+}
+
+loom {
+    accessWidenerPath.set(file("src/main/resources/terra.accesswidener"))
 }
 
 dependencies {
     shadedApi(project(":common:implementation:base"))
 
     compileOnly("net.fabricmc:sponge-mixin:${Versions.Mod.mixin}")
-    annotationProcessor("net.fabricmc:sponge-mixin:${Versions.Mod.mixin}")
+
+    api(project(":platforms:minecraft-common")) { isTransitive = false }
+
+    minecraft("com.mojang:minecraft:${Versions.Mod.minecraft}")
 }
 
-neoForge {
-    neoFormVersion = Versions.NeoForge.neoForm
+architectury {
+    common("fabric", "neoforge")
+    minecraft = Versions.Mod.minecraft
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release = 25
 }

@@ -16,10 +16,10 @@ includeImmediateChildren(file("common/implementation"), "implementation")
 
 includeImmediateChildren(file("common/addons"), "addon")
 
-// Only build NeoForge platform for 26.2
-include(":platforms:mixin-common")
-include(":platforms:mixin-lifecycle")
-include(":platforms:neoforge")
+includeImmediateChildren(file("platforms"), "platform")
+
+include(":platforms:bukkit:common")
+include(":platforms:minestom:example")
 
 pluginManagement {
     repositories {
@@ -43,6 +43,10 @@ pluginManagement {
             name = "Quilt"
         }
     }
+}
+
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
 // settings.gradle.kts

@@ -18,6 +18,8 @@
 package com.dfsek.terra.mod.mixin.implementations.terra.entity;
 
 import com.dfsek.seismic.type.vector.Vector3;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Implements;
 import org.spongepowered.asm.mixin.Interface;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,8 +27,6 @@ import org.spongepowered.asm.mixin.Shadow;
 
 import com.dfsek.terra.api.world.ServerWorld;
 import com.dfsek.terra.mod.util.MinecraftAdapter;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
 
 
 @Mixin(Entity.class)

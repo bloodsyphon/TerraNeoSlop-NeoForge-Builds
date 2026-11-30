@@ -17,6 +17,9 @@
 
 package com.dfsek.terra.mod.mixin.implementations.terra.inventory.meta;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.world.item.enchantment.Enchantment;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Implements;
 import org.spongepowered.asm.mixin.Interface;
@@ -24,9 +27,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
 import java.util.Objects;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
-import net.minecraft.world.item.enchantment.Enchantment;
+
 import com.dfsek.terra.api.inventory.ItemStack;
 import com.dfsek.terra.mod.CommonPlatform;
 

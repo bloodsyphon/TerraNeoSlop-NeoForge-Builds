@@ -17,27 +17,45 @@
 
 package com.dfsek.terra.neoforge;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.server.Bootstrap;
-import net.neoforged.bus.api.IEventBus;
+import net.minecraft.commands.CommandSourceStack;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.registries.RegisterEvent;
-import com.dfsek.terra.mod.data.Codecs;
+import org.incendo.cloud.SenderMapper;
+import org.incendo.cloud.execution.ExecutionCoordinator;
+import org.incendo.cloud.neoforge.NeoForgeServerCommandManager;
+
+import java.util.random.RandomGeneratorFactory;
+
+import com.dfsek.terra.api.command.CommandSender;
+import com.dfsek.terra.lifecycle.LifecycleEntryPoint;
 
 
 @Mod("terra")
 public class NeoForgeEntryPoint {
-    private static final NeoForgePlatform TERRA_PLUGIN = new NeoForgePlatform();
-
-    public NeoForgeEntryPoint(IEventBus modEventBus) {
-        Bootstrap.bootStrap();
-        modEventBus.addListener(this::onRegister);
+    static {
+        // Pre-initialize JDK RandomGeneratorFactory using the system classloader (which owns jdk.random)
+        // to avoid FML ModuleClassLoader duplicate ServiceLoader entries.
+        ClassLoader previousCl = Thread.currentThread().getContextClassLoader();
+        try {
+            Thread.currentThread().setContextClassLoader(ClassLoader.getSystemClassLoader());
+            RandomGeneratorFactory.getDefault();
+        } catch(Throwable ignored) {
+            // Some minimal/custom JRE runtimes omit jdk.random; fall back safely without failing mod construction.
+        } finally {
+            Thread.currentThread().setContextClassLoader(previousCl);
+        }
     }
 
-    private void onRegister(RegisterEvent event) {
-        event.register(Registries.CHUNK_GENERATOR, Identifier.parse("terra:terra"), () -> Codecs.MINECRAFT_CHUNK_GENERATOR_WRAPPER);
-        event.register(Registries.BIOME_SOURCE, Identifier.parse("terra:terra"), () -> Codecs.TERRA_BIOME_SOURCE);
+    private static final NeoForgePlatform TERRA_PLUGIN = new NeoForgePlatform();
+
+    public NeoForgeEntryPoint() {
+        NeoForgeServerCommandManager<CommandSender> manager = new NeoForgeServerCommandManager<>(
+            ExecutionCoordinator.asyncCoordinator(),
+            SenderMapper.create(
+                serverCommandSource -> (CommandSender) serverCommandSource,
+                commandSender -> (CommandSourceStack) commandSender
+            )
+        );
+        LifecycleEntryPoint.initialize("NeoForge", TERRA_PLUGIN, manager);
     }
 
     public static NeoForgePlatform getPlatform() {

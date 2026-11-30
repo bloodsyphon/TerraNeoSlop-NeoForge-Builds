@@ -1,101 +1,65 @@
-<img align="left" width="64" height="64" src="https://raw.githubusercontent.com/wiki/PolyhedralDev/Terra/images/terra_logo.png" alt="Terra Logo">
+# TerraNeoSlop - A Terra fork for NeoForge
 
-# Terra
+This is a shoddy AI slop generated fork of Terra to get it working in NeoForge, hence the name. However, it has been reworked recently with Gemini 4 Neon and is greatly improved.
 
-Terra is a modern world generation modding platform, primarily for Minecraft.
-Terra allows complete customization of world generation with an advanced API,
-tightly integrated with a powerful configuration system.
+All builds bundle the **Origen** (`v2.2.1`) world generation config pack out of the box (see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for attribution).
 
-Terra consists of several parts:
+## Supported Versions
 
-* A voxel world generation API with emphasis on configuration and extensibility
-* Several platform implementations, the layer between the API and the platform
-  it's running on.
-* An addon loader, which allows addons to interface with the Terra API in a
-  platform-agnostic setting
-* Several "core addons," which implement the "default" configurations of Terra.
-  These addons can be thought of as the config "standard library"
+| Branch | Terra | Minecraft | NeoForge | Java | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `Terra-6.5.0-NeoForge-1.21.1` | 6.5.0 | 1.21.1 | `21.1.219` | JDK 21 | Supported |
+| `Terra-7.0.0-NeoForge-1.21.1` | 7.0.0 | 1.21.1 | `21.1.219` | JDK 21 | Supported |
+| `Terra-7.0.0-NeoForge-1.21.11` | 7.0.0 | 1.21.11 | `21.11.38-beta` | JDK 21 | Supported |
+| `Terra-7.0.0-NeoForge-26.2` | 7.0.0 | 26.2 | `26.2.0.95` | JDK 25 | Supported |
+| `26.3` | 7.0.0 | 26.3 | — | JDK 25 | **Coming soon** |
 
-Terra currently officially supports the Fabric mod loader and the Bukkit API
-(Paper and friends). We welcome Pull Requests implementing additional platforms!
+> **Single-player / CurseForge note (1.21.11):** CurseForge's bundled `java-runtime-delta` omits the `jdk.random` module required by Terra's math library (`Seismic`). Point your 1.21.11 profile to a full OpenJDK / Temurin 21 installation instead.
 
-## Downloads:
+## Building
 
-* Fabric: [Modrinth](https://modrinth.com/mod/terra)
-  / [CurseForge](https://www.curseforge.com/minecraft/mc-mods/terra-world-generator)
-* Paper+ servers (Paper, Tuinity, Purpur,
-  etc): [SpigotMC](https://www.spigotmc.org/resources/85151/)
+Each branch includes a build script that checks your Java version and compiles the NeoForge release JAR:
 
-## Building and Running Terra
+```bash
+./scripts/build-neoforge.sh
+```
 
-To build, simply run `./gradlew build` (`gradlew.bat build` on Windows). This
-will build all platforms, and produce JARs in `platforms/<platform>/build/libs`
+Useful flags:
+- `./scripts/build-neoforge.sh --clean` — run a clean build
+- `./scripts/build-neoforge.sh --with-fabric` — also build the Fabric JAR to verify multi-platform compatibility
 
-### Production JARs:
+Or invoke Gradle directly (Linux/macOS or Windows):
 
-* Bukkit: `Terra-<version>-shaded.jar`
-* Fabric: `Terra-<version>-shaded-mapped.jar`
+```bash
+./gradlew :platforms:neoforge:build       # Linux / macOS
+gradlew.bat :platforms:neoforge:build     # Windows
+```
 
-### Building a Specific Platform
+The built mod JAR is placed in `platforms/neoforge/build/libs/Terra-neoforge-*.jar` (use the release JAR without `-dev`, `-shaded`, or `-sources` suffixes).
 
-To build a specific platform, run `gradlew :platforms:<platform>:build`.
+## Running a NeoForge Test Server
 
-JARs are produced in `platforms/<platform>/build/libs`.
+Every branch also includes a server launcher script at `scripts/start-neoforge-server.sh`. It automatically downloads and installs the matching NeoForge server version, copies your freshly built Terra NeoForge JAR into `mods/`, configures `server.properties` with `level-type=terra:origen/origen`, and starts the server:
 
-### Running Minecraft in the IDE
+```bash
+./scripts/start-neoforge-server.sh --dir ./test-server --memory 4G --accept-eula
+```
 
-To run Minecraft with Terra in the IDE (for testing) use the following tasks:
+Run `./scripts/start-neoforge-server.sh --help` to see all options (custom world preset, JAR path, NeoForge version, memory, etc.).
 
-* Bukkit
-    * `runServer` - Run the Paper test server with Terra installed.
-* Fabric
-    * `runClient` - Run a Minecraft Fabric client with Terra installed.
-    * `runServer` - Run a Minecraft Fabric server with Terra installed.
+## Third-Party Notices
 
-## Contributing
-
-Contributions are welcome! If you want to see a feature in Terra, please, open
-an issue, or implement it yourself and submit a PR!
-Join the discord [here](https://discord.gg/PXUEbbF) if you would like to talk
-more about the project!
+This project bundles a repackaged copy of **Origen** by Rearth under the Creative Commons Attribution 4.0 International (CC-BY-4.0) license. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for full details.
 
 ## Licensing
 
-Parts of Terra are licensed under either the MIT License or the GNU General
-Public License, version 3.0.
+Parts of Terra are licensed under either the MIT License or the GNU General Public License, version 3.0.
 
-* Our API is licensed under the [MIT License](LICENSE), to ensure that everyone
-  is able to freely use it however they want.
-* Our core addons are also licensed under the [MIT License](LICENSE), to ensure
-  that people can freely use code from them to learn and make their own addons,
-  without worrying about GPL infection.
-* Our platform-agnostic implementations and platform implementations are
-  licensed under
-  the [GNU General Public License, version 3.0](common/implementation/LICENSE),
-  to ensure that they remain free software wherever they are used.
+* Our API is licensed under the [MIT License](LICENSE), to ensure that everyone is able to freely use it however they want.
+* Our core addons are also licensed under the [MIT License](LICENSE), to ensure that people can freely use code from them to learn and make their own addons, without worrying about GPL infection.
+* Our platform-agnostic implementations and platform implementations are licensed under the [GNU General Public License, version 3.0](common/implementation/LICENSE), to ensure that they remain free software wherever they are used.
 
 If you're not sure which license a particular file is under, check:
 
 * The file's header
-* The LICENSE file in the closest parent folder of the file in question
-
-## Beta
-
-Terra is still in beta! While it is stable, it is not feature-complete. There is
-a lot to be added!
-
-## Special Thanks
-
-[![YourKit-Logo](https://www.yourkit.com/images/yklogo.png)](https://www.yourkit.com/)
-
-YourKit has granted Polyhedral Development an open-source license to their
-outstanding Java profiler, allowing us to make our software as performant as it
-can be!
-
-YourKit supports open source projects with innovative and intelligent tools for
-monitoring and profiling Java and .NET applications. YourKit is the creator of
-the
-[YourKit Java Profiler](https://www.yourkit.com/java/profiler/),
-[YourKit .NET Profiler](https://www.yourkit.com/.net/profiler/),
-and [YourKit YouMonitor](https://www.yourkit.com/youmonitor/).
-
+* The `LICENSE` file in the closest parent folder of the file in question

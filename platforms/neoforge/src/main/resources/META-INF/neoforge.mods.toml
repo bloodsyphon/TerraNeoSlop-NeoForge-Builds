@@ -1,28 +1,43 @@
 modLoader = "javafml"
-loaderVersion = "[2,)"
-license = "GNU General Public License, v3.0"
-issueTrackerURL = "https://github.com/PolyhedralDev/Terra/issues"
+loaderVersion = "[4,)"
+license = "@LICENSE@"
+issueTrackerURL = "@ISSUES@"
 
 [[mods]]
 modId = "terra"
 version = "@VERSION@"
 displayName = "Terra"
-credits = "Includes Origen v2.2.1 by Rearth; bundled pack also credits Astrash, Sancires, Aureus, and Rearth. Modified for Terra 7/NeoForge 26.2 compatibility. Source: https://github.com/Rearth/Origen. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/."
+displayURL = "@WIKI@"
+authors = "dfsek"
+credits = "Includes Origen pack (https://github.com/Rearth/Origen), licensed under CC-BY-4.0."
 description = "@DESCRIPTION@"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[mixins]]
+config = "terra.lifecycle.mixins.json"
+
+[[mixins]]
+config = "terra.common.mixins.json"
 
 [[dependencies.terra]]
 modId = "neoforge"
-mandatory = true
+type = "required"
 versionRange = "[26.2,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.terra]]
 modId = "minecraft"
-mandatory = true
-versionRange = "[26.2,)"
+type = "required"
+versionRange = "[26.2,26.3)"
 ordering = "NONE"
 side = "BOTH"
 
-[[mixins]]
-config = "terra.neoforge.mixins.json"
+[[dependencies.terra]]
+modId = "cloud"
+type = "required"
+versionRange = "[2.0.0,)"
+ordering = "NONE"
+side = "BOTH"

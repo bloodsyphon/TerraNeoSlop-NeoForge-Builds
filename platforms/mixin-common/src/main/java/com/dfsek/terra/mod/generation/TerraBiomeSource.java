@@ -18,15 +18,17 @@
 package com.dfsek.terra.mod.generation;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate.Sampler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import net.minecraft.core.Holder;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.Climate.Sampler;
+
 import com.dfsek.terra.api.config.ConfigPack;
 import com.dfsek.terra.api.world.biome.generation.BiomeProvider;
 import com.dfsek.terra.mod.config.ProtoPlatformBiome;
@@ -41,7 +43,8 @@ public class TerraBiomeSource extends BiomeSource {
 
     public TerraBiomeSource(ConfigPack pack) {
         this.pack = pack;
-        LOGGER.debug("Initialized Terra biome source for pack {}", pack.getRegistryKey());
+
+        LOGGER.debug("Biomes: " + possibleBiomes());
     }
 
     @Override
@@ -59,10 +62,14 @@ public class TerraBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Holder<Biome> getNoiseBiome(int biomeX, int biomeY, int biomeZ, Sampler Sampler) {
+    public Holder<Biome> getNoiseBiome(int biomeX, int biomeY, int biomeZ, Sampler sampler) {
+        return getNoiseBiome(biomeX, biomeY, biomeZ, SeedHack.getSeed(sampler));
+    }
+
+    public Holder<Biome> getNoiseBiome(int biomeX, int biomeY, int biomeZ, long seed) {
         return ((ProtoPlatformBiome) pack
             .getBiomeProvider()
-            .getBiome(biomeX << 2, biomeY << 2, biomeZ << 2, SeedHack.getSeed(Sampler))
+            .getBiome(biomeX << 2, biomeY << 2, biomeZ << 2, seed)
             .getPlatformBiome()).getDelegate();
     }
 

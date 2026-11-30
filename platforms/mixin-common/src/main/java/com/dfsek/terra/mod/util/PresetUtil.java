@@ -1,17 +1,11 @@
 package com.dfsek.terra.mod.util;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
@@ -24,23 +18,38 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.timeline.Timeline;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+
 import com.dfsek.terra.api.config.ConfigPack;
 import com.dfsek.terra.api.config.MetaPack;
 import com.dfsek.terra.api.util.generic.pair.Pair;
 import com.dfsek.terra.api.util.range.ConstantRange;
+import com.dfsek.terra.minecraft.attribute.MinecraftAttributeParents;
+import com.dfsek.terra.minecraft.attribute.MinecraftDimensionFactory;
+import com.dfsek.terra.minecraft.attribute.MinecraftTimelines;
+import com.dfsek.terra.minecraft.attribute.PackParents;
+import com.dfsek.terra.minecraft.attribute.TimelineRef;
+import com.dfsek.terra.minecraft.attribute.VanillaContext;
+import com.dfsek.terra.minecraft.attribute.WorldSettings;
 import com.dfsek.terra.mod.ModPlatform;
-import com.dfsek.terra.mod.config.VanillaWorldProperties;
 import com.dfsek.terra.mod.generation.GenerationSettings;
 import com.dfsek.terra.mod.generation.MinecraftChunkGeneratorWrapper;
 import com.dfsek.terra.mod.generation.TerraBiomeSource;
+import com.dfsek.terra.world.attribute.platform.AttributeReport;
 
 
 public class PresetUtil {
     private static final Logger LOGGER = LoggerFactory.getLogger(PresetUtil.class);
     private static final List<Pair<Identifier, Boolean>> PRESETS = new ArrayList<>();
 
-    public static Pair<Identifier, WorldPreset> createDefault(ConfigPack pack, ModPlatform platform, boolean extended,
-                                                              boolean packInMetapack) {
+    public static Pair<Identifier, WorldPreset> createDefault(ConfigPack pack, ModPlatform platform, boolean extended) {
         Registry<DimensionType> dimensionTypeRegistry = platform.dimensionTypeRegistry();
         Registry<NoiseGeneratorSettings> chunkGeneratorSettingsRegistry = platform.chunkGeneratorSettingsRegistry();
         Registry<MultiNoiseBiomeSourceParameterList> multiNoiseBiomeSourceParameterLists =
@@ -55,8 +64,7 @@ public class PresetUtil {
 
         HashMap<ResourceKey<LevelStem>, LevelStem> dimensionMap = new HashMap<>();
 
-        insertCustom(platform, "minecraft:overworld", pack, dimensionTypeRegistry, chunkGeneratorSettingsRegistry, dimensionMap,
-            packInMetapack);
+        insertCustom(platform, "minecraft:overworld", pack, dimensionTypeRegistry, dimensionMap);
 
         insertDefaults(dimensionTypeRegistry, chunkGeneratorSettingsRegistry, multiNoiseBiomeSourceParameterLists, platform.biomeRegistry(),
             dimensionMap);
@@ -81,7 +89,7 @@ public class PresetUtil {
         HashMap<ResourceKey<LevelStem>, LevelStem> dimensionMap = new HashMap<>();
 
         metaPack.packs().forEach((key, pack) -> {
-            insertCustom(platform, key, pack, dimensionTypeRegistry, chunkGeneratorSettingsRegistry, dimensionMap, false);
+            insertCustom(platform, key, pack, dimensionTypeRegistry, dimensionMap);
         });
 
         insertDefaults(dimensionTypeRegistry, chunkGeneratorSettingsRegistry, multiNoiseBiomeSourceParameterLists, platform.biomeRegistry(),
@@ -93,65 +101,36 @@ public class PresetUtil {
     }
 
     private static void insertCustom(ModPlatform platform, String key, ConfigPack pack, Registry<DimensionType> dimensionTypeRegistry,
-                                     Registry<NoiseGeneratorSettings> chunkGeneratorSettingsRegistry,
-                                     HashMap<ResourceKey<LevelStem>, LevelStem> dimensionMap, boolean packInMetapack) {
+                                     HashMap<ResourceKey<LevelStem>, LevelStem> dimensionMap) {
         Identifier demensionIdentifier = Identifier.parse(key);
 
-        VanillaWorldProperties vanillaWorldProperties;
+        MinecraftAttributeParents parents = platform.attributeParents();
+        VanillaContext context = parents.requireContext();
+        ResourceKey<DimensionType> filled = MinecraftUtil.registerDimensionTypeKey(demensionIdentifier);
+        if(context.dimensionTypes().get(filled).isEmpty()) filled = BuiltinDimensionTypes.OVERWORLD;
+        PackParents packParents = parents.prepare(pack, platform.getAttributeHandle().pack(pack), AttributeReport.logging(pack), filled);
+        MinecraftDimensionFactory factory = new MinecraftDimensionFactory(platform.getAttributeHandle(), context);
 
-        if(pack.getContext().has(VanillaWorldProperties.class)) {
-            vanillaWorldProperties = pack.getContext().get(VanillaWorldProperties.class);
-        } else {
-            vanillaWorldProperties = new VanillaWorldProperties();
-        }
-
-        DimensionType defaultDimension = dimensionTypeRegistry.getValue(Identifier.parse(vanillaWorldProperties.getVanillaDimension()));
-
-        assert defaultDimension != null;
-
-        Identifier dimensionTypeID = Identifier.fromNamespaceAndPath("terra", pack.getID().toLowerCase(Locale.ROOT));
+        Identifier dimensionTypeID = MinecraftDimensionFactory.typeId(pack, filled, false);
+        ResourceKey<DimensionType> dimensionTypeRegistryKey = MinecraftUtil.registerDimensionTypeKey(dimensionTypeID);
 
         DimensionType dimensionType;
-        if(!packInMetapack) {
-            DimensionType existing = dimensionTypeRegistry.getValue(dimensionTypeID);
-            if(existing != null) {
-                dimensionType = existing;
-            } else {
-                DimensionType generated = DimensionUtil.createDimension(vanillaWorldProperties, defaultDimension, platform);
-                if(generated.equals(defaultDimension)) {
-                    dimensionType = defaultDimension;
-                } else {
-                    ResourceKey<DimensionType> dimensionTypeRegistryKey = MinecraftUtil.registerDimensionTypeKey(
-                        dimensionTypeID);
-                    Registry.registerForHolder(dimensionTypeRegistry, dimensionTypeRegistryKey, generated);
-                    dimensionType = generated;
-                }
-            }
+        if(dimensionTypeRegistry.containsKey(dimensionTypeRegistryKey)) {
+            // Relies on Fabric API binding values at register; vanilla binds them at the freeze.
+            dimensionType = dimensionTypeRegistry.getValue(dimensionTypeRegistryKey);
         } else {
-            dimensionType = dimensionTypeRegistry.getValue(dimensionTypeID);
-            if(dimensionType == null) {
-                dimensionType = defaultDimension;
-            }
+            TagKey<Timeline> timelines = MinecraftTimelines.tagFor(dimensionTypeID, pack, packParents);
+            dimensionType = factory.create(packParents, timelines == null ? null : new TimelineRef.Tag(timelines));
+            Registry.registerForHolder(dimensionTypeRegistry, dimensionTypeRegistryKey, dimensionType);
         }
 
         Holder<DimensionType> dimensionTypeRegistryEntry = dimensionTypeRegistry.wrapAsHolder(dimensionType);
 
         TerraBiomeSource biomeSource = new TerraBiomeSource(pack);
 
-        Holder<NoiseGeneratorSettings> defaultGeneratorSettings = chunkGeneratorSettingsRegistry.wrapAsHolder(
-            chunkGeneratorSettingsRegistry.getValue(Identifier.parse(vanillaWorldProperties.getVanillaGeneration())));
-
-        GenerationSettings generatorSettings = new GenerationSettings(
-            vanillaWorldProperties.getHeight() == null ? new ConstantRange(
-                defaultGeneratorSettings.value().noiseSettings().minY(),
-                defaultGeneratorSettings.value().noiseSettings().height()) : vanillaWorldProperties.getHeight(),
-            vanillaWorldProperties.getSealevel() == null
-            ? defaultGeneratorSettings.value().seaLevel()
-            : vanillaWorldProperties.getSealevel(),
-            vanillaWorldProperties.getMobGeneration() == null
-            ? !defaultGeneratorSettings.value().disableMobGeneration()
-            : vanillaWorldProperties.getMobGeneration(),
-            vanillaWorldProperties.getSpawnHeight());
+        WorldSettings s = factory.worldSettings(packParents, dimensionType);
+        GenerationSettings generatorSettings = new GenerationSettings(new ConstantRange(s.minY(), s.minY() + s.height()),
+            s.seaLevel(), s.mobGeneration(), s.spawnHeight());
 
         ChunkGenerator generator = new MinecraftChunkGeneratorWrapper(biomeSource, pack, generatorSettings);
 

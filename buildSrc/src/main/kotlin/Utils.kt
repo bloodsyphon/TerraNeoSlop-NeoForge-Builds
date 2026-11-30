@@ -1,3 +1,4 @@
+import java.io.ByteArrayOutputStream
 import org.gradle.api.Action
 import org.gradle.api.Project
 
@@ -7,14 +8,14 @@ var isPrerelease = false
 
 fun Project.getGitHash(): String {
     return providers.exec {
-        commandLine("git", "rev-parse", "--short", "HEAD")
+        commandLine = mutableListOf("git", "rev-parse", "--short", "HEAD")
     }.standardOutput.asText.get().trim()
 }
 
 fun Project.gitClone(name: String) {
     providers.exec {
-        commandLine("git", "clone", name)
-    }.result.get()
+        commandLine = mutableListOf("git", "clone", name)
+    }
 }
 
 fun Project.forSubProjects(project: String, action: Action<Project>) {

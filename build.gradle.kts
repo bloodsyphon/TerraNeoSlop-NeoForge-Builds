@@ -12,19 +12,14 @@ allprojects {
     configureDependencies()
     configurePublishing()
 
-    tasks.withType<JavaCompile>().configureEach {
-        options.isFork = true
-        options.isIncremental = true
-        options.release.set(25)
-    }
-
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
 
         maxHeapSize = "2G"
         ignoreFailures = false
         failFast = true
-        maxParallelForks = (Runtime.getRuntime().availableProcessors() - 1).takeIf { it > 0 } ?: 1
+        // Projects already test in parallel, more forks per task mostly adds JVM and Minecraft bootstrap time.
+        maxParallelForks = (Runtime.getRuntime().availableProcessors() / 8).coerceIn(1, 4)
 
         reports.html.required.set(false)
         reports.junitXml.required.set(false)
@@ -43,15 +38,10 @@ afterEvaluate {
     forImmediateSubProjects(":platforms") {
         configureDistribution()
     }
-    // Disabled for NeoForge-only build
-    // project(":platforms:bukkit:common").configureDistribution()
-    // project(":platforms:minestom:example").configureDistribution()
+    project(":platforms:bukkit:common").configureDistribution()
+    project(":platforms:minestom:example").configureDistribution()
     forSubProjects(":common:addons") {
         apply(plugin = "com.gradleup.shadow")
-
-        tasks.named("build") {
-            finalizedBy(tasks.named("shadowJar"))
-        }
 
         dependencies {
             "compileOnly"(project(":common:api"))

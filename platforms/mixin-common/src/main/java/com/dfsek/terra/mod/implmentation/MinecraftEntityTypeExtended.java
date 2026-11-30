@@ -1,9 +1,10 @@
 package com.dfsek.terra.mod.implmentation;
 
+import net.minecraft.nbt.CompoundTag;
+
 import com.dfsek.terra.api.data.ExtendedData;
 import com.dfsek.terra.api.entity.EntityType;
 import com.dfsek.terra.api.entity.EntityTypeExtended;
-import net.minecraft.nbt.CompoundTag;
 
 
 public record MinecraftEntityTypeExtended(net.minecraft.world.entity.EntityType<?> entityType, CompoundTag nbtCompound)
