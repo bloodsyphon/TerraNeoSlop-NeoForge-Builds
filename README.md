@@ -50,7 +50,7 @@ Run `./scripts/start-neoforge-server.sh --help` to see all options (custom world
 ## Credits & Thanks
 
 - Huge thanks to the creators and maintainers of [Terra](https://github.com/PolyhedralDev/Terra) (PolyhedralDev) for building an incredible world generation engine.
-- Special thanks to [Rearth](https://github.com/Rearth/Origen) for creating **Origen** — it makes Minecraft so much better.
+- Special thanks to [Rearth](https://github.com/Rearth/Origen) for creating Origen and making my Minecraft experience so much better!
 
 ## Third-Party Notices
 
