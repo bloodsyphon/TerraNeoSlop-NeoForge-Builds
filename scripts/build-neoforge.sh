@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build script for Terra 7.0.0 (NeoForge 1.21.11)
+# Build script for Terra 7.0.0 (NeoForge 26.3)
 # Usage: ./scripts/build-neoforge.sh [--clean] [--with-fabric] [extra gradle args...]
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-REQUIRED_JAVA=21
+REQUIRED_JAVA=25
 
 TASKS=(":platforms:neoforge:build")
 EXTRA_ARGS=()
@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
             ;;
         -h|--help)
             echo "Usage: $0 [--clean] [--with-fabric] [extra gradle args...]"
-            echo "Builds Terra for Terra 7.0.0 (NeoForge 1.21.11) (requires JDK ${REQUIRED_JAVA}+)."
+            echo "Builds Terra for Terra 7.0.0 (NeoForge 26.3) (requires JDK ${REQUIRED_JAVA}+)."
             exit 0
             ;;
         *)
@@ -41,12 +41,12 @@ fi
 
 JAVA_VER="$("$JAVA_BIN" -version 2>&1 | awk -F '[".]' '/version/ {print ($2 == "1" ? $3 : $2); exit}')"
 if [[ -n "$JAVA_VER" && "$JAVA_VER" -lt "$REQUIRED_JAVA" ]]; then
-    echo "Error: JDK ${REQUIRED_JAVA}+ is required for Terra 7.0.0 (NeoForge 1.21.11), but found Java ${JAVA_VER}." >&2
+    echo "Error: JDK ${REQUIRED_JAVA}+ is required for Terra 7.0.0 (NeoForge 26.3), but found Java ${JAVA_VER}." >&2
     exit 1
 fi
 
 cd "$REPO_ROOT"
-echo "Building Terra 7.0.0 (NeoForge 1.21.11) with Java ${JAVA_VER:-unknown}..."
+echo "Building Terra 7.0.0 (NeoForge 26.3) with Java ${JAVA_VER:-unknown}..."
 ./gradlew "${TASKS[@]}" "${EXTRA_ARGS[@]}"
 
 JAR=""

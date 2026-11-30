@@ -17,7 +17,12 @@
 
 package com.dfsek.terra.bukkit.generator;
 
+import org.bukkit.HeightMap;
+import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Waterlogged;
 import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.WorldInfo;
@@ -31,18 +36,23 @@ import java.util.Random;
 
 import com.dfsek.terra.api.block.state.BlockState;
 import com.dfsek.terra.api.config.ConfigPack;
+import com.dfsek.terra.api.config.MetaPack;
 import com.dfsek.terra.api.world.chunk.generation.ChunkGenerator;
 import com.dfsek.terra.api.world.chunk.generation.util.GeneratorWrapper;
-import com.dfsek.terra.api.world.info.WorldProperties;
+import com.dfsek.terra.bukkit.util.BukkitUtils;
 import com.dfsek.terra.bukkit.world.BukkitWorldProperties;
+import com.dfsek.terra.bukkit.world.block.data.BukkitBlockState;
 
 
 public class BukkitChunkGeneratorWrapper extends org.bukkit.generator.ChunkGenerator implements GeneratorWrapper {
     private static final Logger LOGGER = LoggerFactory.getLogger(BukkitChunkGeneratorWrapper.class);
     private final BlockState air;
     private final BukkitBlockPopulator blockPopulator;
-    private ChunkGenerator delegate;
-    private ConfigPack pack;
+    private volatile @Nullable BukkitBiomeProvider biomeProvider;
+    private volatile @Nullable ChunkGenerator delegate;
+    private volatile @Nullable ConfigPack pack;
+    private volatile @Nullable MetaPack metaPack;
+    private volatile boolean mobGeneration = true;
 
 
     public BukkitChunkGeneratorWrapper(ChunkGenerator delegate, ConfigPack pack, BlockState air) {
@@ -52,23 +62,71 @@ public class BukkitChunkGeneratorWrapper extends org.bukkit.generator.ChunkGener
         this.blockPopulator = new BukkitBlockPopulator(pack, air);
     }
 
+    public BukkitChunkGeneratorWrapper(MetaPack metaPack, BlockState air) {
+        this.metaPack = metaPack;
+        this.air = air;
+        this.blockPopulator = new BukkitBlockPopulator(null, air);
+    }
+
+    /**
+     * Picks the world's pack from the metapack on the first call.
+     */
+    public ConfigPack bind(WorldInfo world) {
+        ConfigPack bound = pack;
+        if(bound != null) return bound;
+        synchronized(this) {
+            if(pack == null) setPack(MetaPackWorlds.packFor(metaPack, world.getEnvironment(), world.getName()));
+            return pack;
+        }
+    }
+
     public void setDelegate(ChunkGenerator delegate) {
         this.delegate = delegate;
     }
 
     @Override
     public @Nullable BiomeProvider getDefaultBiomeProvider(@NotNull WorldInfo worldInfo) {
-        return new BukkitBiomeProvider(pack.getBiomeProvider());
+        BukkitBiomeProvider provider = new BukkitBiomeProvider(bind(worldInfo).getBiomeProvider());
+        biomeProvider = provider;
+        return provider;
     }
 
     @Override
     public void generateNoise(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull ChunkData chunkData) {
+        ConfigPack pack = bind(worldInfo);
         BukkitWorldProperties properties = new BukkitWorldProperties(worldInfo);
         delegate.generateChunkData(new BukkitProtoChunk(chunkData), properties, pack.getBiomeProvider(), x, z);
     }
 
     @Override
+    public int getBaseHeight(@NotNull WorldInfo worldInfo, @NotNull Random random, int x, int z, @NotNull HeightMap heightMap) {
+        BukkitWorldProperties properties = new BukkitWorldProperties(worldInfo);
+        com.dfsek.terra.api.world.biome.generation.BiomeProvider biomeProvider = bind(worldInfo).getBiomeProvider();
+        int y = properties.getMaxHeight();
+        while(y > properties.getMinHeight() &&
+              !isHeightmapBlock(heightMap, ((BukkitBlockState) delegate.getBlock(properties, x, y - 1, z, biomeProvider)).getHandle())) {
+            y--;
+        }
+        return y;
+    }
+
+    private static boolean isHeightmapBlock(HeightMap heightMap, BlockData data) {
+        Material material = data.getMaterial();
+        return switch(heightMap) {
+            case WORLD_SURFACE, WORLD_SURFACE_WG -> !material.isAir();
+            case OCEAN_FLOOR, OCEAN_FLOOR_WG -> material.isSolid();
+            case MOTION_BLOCKING -> material.isSolid() || hasFluid(data);
+            case MOTION_BLOCKING_NO_LEAVES -> (material.isSolid() || hasFluid(data)) && !Tag.LEAVES.isTagged(material);
+        };
+    }
+
+    private static boolean hasFluid(BlockData data) {
+        return BukkitUtils.isLiquid(data) || (data instanceof Waterlogged waterlogged && waterlogged.isWaterlogged());
+    }
+
+    @Override
     public @NotNull List<BlockPopulator> getDefaultPopulators(@NotNull World world) {
+        bind(world);
         return List.of(blockPopulator);
     }
 
@@ -85,7 +143,11 @@ public class BukkitChunkGeneratorWrapper extends org.bukkit.generator.ChunkGener
 
     @Override
     public boolean shouldGenerateMobs() {
-        return true;
+        return mobGeneration;
+    }
+
+    public void setMobGeneration(boolean mobGeneration) {
+        this.mobGeneration = mobGeneration;
     }
 
     @Override
@@ -94,34 +156,31 @@ public class BukkitChunkGeneratorWrapper extends org.bukkit.generator.ChunkGener
     }
 
     public ConfigPack getPack() {
-        return pack;
+        ConfigPack bound = pack;
+        if(bound == null) throw new IllegalStateException("Metapack \"" + metaPack.getID() + "\" has no world to pick a pack for yet");
+        return bound;
+    }
+
+    public @Nullable MetaPack getMetaPack() {
+        return metaPack;
+    }
+
+    public synchronized void setMetaPack(MetaPack metaPack, World world) {
+        ConfigPack pack = MetaPackWorlds.packFor(metaPack, world.getEnvironment(), world.getName());
+        this.metaPack = metaPack;
+        setPack(pack);
     }
 
     public void setPack(ConfigPack pack) {
-        this.pack = pack;
         setDelegate(pack.getGeneratorProvider().newInstance(pack));
+        BukkitBiomeProvider provider = biomeProvider;
+        if(provider != null) provider.setDelegate(pack.getBiomeProvider());
+        blockPopulator.setPack(pack);
+        this.pack = pack; // last: bind() reads it without locking
     }
 
     @Override
     public ChunkGenerator getHandle() {
         return delegate;
-    }
-
-
-    private record SeededVector(int x, int z, WorldProperties worldProperties) {
-        @Override
-        public boolean equals(Object obj) {
-            if(obj instanceof SeededVector that) {
-                return this.z == that.z && this.x == that.x && this.worldProperties.equals(that.worldProperties);
-            }
-            return false;
-        }
-
-        @Override
-        public int hashCode() {
-            int code = x;
-            code = 31 * code + z;
-            return 31 * code + worldProperties.hashCode();
-        }
     }
 }

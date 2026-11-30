@@ -1,7 +1,6 @@
 import java.io.ByteArrayOutputStream
 import org.gradle.api.Action
 import org.gradle.api.Project
-import org.gradle.kotlin.dsl.support.serviceOf
 
 
 var isPrerelease = false

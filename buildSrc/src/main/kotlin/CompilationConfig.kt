@@ -1,11 +1,11 @@
 import com.dfsek.terra.tectonicdoc.TectonicDocPlugin
 import org.apache.tools.ant.filters.ReplaceTokens
-import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.api.tasks.javadoc.Javadoc
+import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.filter
@@ -30,33 +30,34 @@ fun Project.configureCompilation() {
     }
     
     configure<JavaPluginExtension> {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        toolchain.languageVersion.set(JavaLanguageVersion.of(25))
     }
     
     tasks.withType<JavaCompile> {
         options.encoding = "UTF-8"
-        doFirst {
-            options.compilerArgs.add("-Xlint:all")
-        }
+        options.compilerArgs.add("-Xlint:all")
     }
     
+    // Gradle doesn't fingerprint filter arguments; the tokens are declared as inputs.
+    val metadataTokens = mapOf(
+        "DESCRIPTION" to findProperty("terra.description"),
+        "WIKI" to findProperty("terra.wiki"),
+        "SOURCE" to findProperty("terra.source"),
+        "ISSUES" to findProperty("terra.issues"),
+        "LICENSE" to findProperty("terra.license")
+                              )
     tasks.withType<ProcessResources> {
         include("**/*.*")
+        inputs.properties(metadataTokens.mapKeys { "token.${it.key}" }.mapValues { it.value.toString() })
         filter<ReplaceTokens>(
-            "tokens" to mapOf(
-                "DESCRIPTION" to properties["terra.description"],
-                "WIKI" to properties["terra.wiki"],
-                "SOURCE" to properties["terra.source"],
-                "ISSUES" to properties["terra.issues"],
-                "LICENSE" to properties["terra.license"]
-                             )
+            "tokens" to metadataTokens
                              )
     }
     
     afterEvaluate {
         tasks.withType<ProcessResources> {
             include("**/*.*")
+            inputs.property("token.VERSION", version.toString())
             filter<ReplaceTokens>(
                 "tokens" to mapOf(
                     "VERSION" to version.toString()

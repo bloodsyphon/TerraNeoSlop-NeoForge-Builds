@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 SERVER_DIR="${SERVER_DIR:-./neoforge-server}"
-NEOFORGE_VERSION="${NEOFORGE_VERSION:-21.11.38-beta}"
+NEOFORGE_VERSION="${NEOFORGE_VERSION:-26.3.0.118}"
 TERRA_PRESET="${TERRA_PRESET:-terra:origen/origen}"
 MEMORY="${MEMORY:-4G}"
 TERRA_JAR="${TERRA_JAR:-}"
@@ -16,13 +16,13 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") [options]
 
-Sets up and starts a Minecraft 1.21.11 NeoForge dedicated server configured
+Sets up and starts a Minecraft 26.2 NeoForge dedicated server configured
 to generate its world with Terra and the bundled Origen pack.
 
 Options:
   --dir <path>         Server directory (default: ./neoforge-server)
   --jar <path>         Path to Terra-neoforge-*.jar (default: auto-detected from build/libs)
-  --neoforge <ver>     NeoForge version to install (default: 21.11.38-beta)
+  --neoforge <ver>     NeoForge version to install (default: 26.2.0.95)
   --preset <id>        Terra world preset level-type (default: terra:origen/origen)
   --memory <size>      JVM heap size for -Xms/-Xmx (default: 4G)
   --accept-eula        Accept the Minecraft EULA (https://aka.ms/MinecraftEULA)
@@ -45,13 +45,13 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# Resolve Java 21+
+# Resolve Java 25+
 if [[ -n "${JAVA_HOME:-}" && -x "$JAVA_HOME/bin/java" ]]; then
     JAVA_BIN="$JAVA_HOME/bin/java"
 elif command -v java >/dev/null 2>&1; then
     JAVA_BIN="$(command -v java)"
 else
-    echo "Error: Java 21+ is required but was not found in PATH or JAVA_HOME." >&2
+    echo "Error: Java 25+ is required but was not found in PATH or JAVA_HOME." >&2
     exit 1
 fi
 
@@ -62,7 +62,7 @@ if [[ -z "$TERRA_JAR" ]]; then
     shopt -u nullglob
     for c in "${candidates[@]}"; do
         case "$c" in
-            *-shaded.jar|*-sources.jar|*-dev-shadow.jar) continue ;;
+            *-shaded.jar|*-sources.jar|*-dev.jar|*-dev-shadow.jar) continue ;;
             *) TERRA_JAR="$c"; break ;;
         esac
     done

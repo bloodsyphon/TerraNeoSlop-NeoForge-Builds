@@ -17,6 +17,7 @@
 
 package com.dfsek.terra.neoforge;
 
+import net.minecraft.world.level.biome.Biome;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
 import org.jetbrains.annotations.NotNull;
@@ -51,5 +52,10 @@ public class NeoForgePlatform extends LifecyclePlatform {
     @Override
     public BaseAddon getPlatformAddon() {
         return new NeoForgeAddon(this);
+    }
+
+    @Override
+    public Biome.ClimateSettings getClimateSettings(Biome biome) {
+        return biome.getModifiedClimateSettings();
     }
 }
