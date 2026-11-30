@@ -47,6 +47,11 @@ Every branch also includes a server launcher script at `scripts/start-neoforge-s
 
 Run `./scripts/start-neoforge-server.sh --help` to see all options (custom world preset, JAR path, NeoForge version, memory, etc.).
 
+## Credits & Thanks
+
+- Huge thanks to the creators and maintainers of [Terra](https://github.com/PolyhedralDev/Terra) (PolyhedralDev) for building an incredible world generation engine.
+- Special thanks to [Rearth](https://github.com/Rearth/Origen) for creating **Origen** — it makes Minecraft so much better.
+
 ## Third-Party Notices
 
 This project bundles a repackaged copy of **Origen** by Rearth under the Creative Commons Attribution 4.0 International (CC-BY-4.0) license. See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for full details.
