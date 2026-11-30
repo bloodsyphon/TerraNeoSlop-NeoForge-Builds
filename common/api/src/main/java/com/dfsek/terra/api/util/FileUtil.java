@@ -25,14 +25,13 @@ public class FileUtil {
     }
 
     public static String fileName(String path) {
-        if(path.contains(File.separator)) {
-            return path.substring(path.lastIndexOf(File.separatorChar) + 1, path.lastIndexOf('.'));
-        } else if(path.contains("/")) {
-            return path.substring(path.lastIndexOf("/") + 1, path.lastIndexOf('.'));
-        } else if(path.contains(".")) {
-            return path.substring(0, path.lastIndexOf('.'));
-        } else {
-            return path;
+        String normalized = path.replace('\\', '/');
+        int lastSlash = normalized.lastIndexOf('/');
+        int lastDot = normalized.lastIndexOf('.');
+        int start = lastSlash >= 0 ? lastSlash + 1 : 0;
+        if(lastDot > start) {
+            return normalized.substring(start, lastDot);
         }
+        return normalized.substring(start);
     }
 }

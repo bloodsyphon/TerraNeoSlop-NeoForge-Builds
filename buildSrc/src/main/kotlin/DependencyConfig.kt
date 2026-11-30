@@ -32,9 +32,6 @@ fun Project.configureDependencies() {
         gradlePluginPortal()
         maven("https://maven.neoforged.net/releases/") {
             name = "NeoForge"
-            content {
-                includeGroupByRegex("net\\.neoforged(\\..*)?")
-            }
         }
         maven("https://maven.architectury.dev/") {
             name = "Architectury"
@@ -48,7 +45,7 @@ fun Project.configureDependencies() {
         maven("https://maven.fabricmc.net/") {
             name = "FabricMC"
         }
-        maven("https://repo.codemc.org/repository/maven-public") {
+        maven("https://repo.codemc.io/repository/maven-public") {
             name = "CodeMC"
         }
         maven("https://repo.papermc.io/repository/maven-public/") {
@@ -62,9 +59,6 @@ fun Project.configureDependencies() {
         }
         maven("https://jitpack.io") {
             name = "JitPack"
-        }
-        maven("https://s01.oss.sonatype.org/content/repositories/snapshots/") {
-            name = "Sonatype Snapshots"
         }
         maven("https://repo.onarandombox.com/multiverse-releases") {
             name = "onarandombox"

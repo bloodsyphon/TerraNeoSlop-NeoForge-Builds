@@ -27,7 +27,6 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Implements;
 import org.spongepowered.asm.mixin.Interface;
-import org.spongepowered.asm.mixin.Intrinsic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
@@ -46,9 +45,6 @@ public abstract class ItemStackMixin {
 
     @Shadow
     public abstract net.minecraft.item.Item getItem();
-
-    @Shadow
-    public abstract boolean isDamageable();
 
     @Shadow
     public abstract ComponentMap getComponents();
@@ -84,8 +80,7 @@ public abstract class ItemStackMixin {
         this.components.applyChanges(builder.build());
     }
 
-    @Intrinsic
     public boolean terra$isDamageable() {
-        return isDamageable();
+        return ((ItemStack) (Object) this).isDamageable();
     }
 }

@@ -17,8 +17,13 @@
 
 package com.dfsek.terra.neoforge;
 
+import net.minecraft.server.command.ServerCommandSource;
 import net.neoforged.fml.common.Mod;
+import org.incendo.cloud.SenderMapper;
+import org.incendo.cloud.execution.ExecutionCoordinator;
+import org.incendo.cloud.neoforge.NeoForgeServerCommandManager;
 
+import com.dfsek.terra.api.command.CommandSender;
 import com.dfsek.terra.lifecycle.LifecycleEntryPoint;
 
 
@@ -27,7 +32,14 @@ public class NeoForgeEntryPoint {
     private static final NeoForgePlatform TERRA_PLUGIN = new NeoForgePlatform();
 
     public NeoForgeEntryPoint() {
-        LifecycleEntryPoint.initialize("NeoForge", TERRA_PLUGIN);
+        NeoForgeServerCommandManager<CommandSender> manager = new NeoForgeServerCommandManager<>(
+            ExecutionCoordinator.simpleCoordinator(),
+            SenderMapper.create(
+                serverCommandSource -> (CommandSender) serverCommandSource,
+                commandSender -> (ServerCommandSource) commandSender
+            )
+        );
+        LifecycleEntryPoint.initialize("NeoForge", TERRA_PLUGIN, manager);
     }
 
     public static NeoForgePlatform getPlatform() {
